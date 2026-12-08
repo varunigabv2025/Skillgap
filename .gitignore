@@ -59,6 +59,12 @@ reports/skill_gap/*.csv
 reports/skill_gap/*.md
 reports/skill_gap/*.png
 
+# Generated Phase 6 recommendation outputs (published by CI)
+reports/recommendations/*.json
+reports/recommendations/*.csv
+reports/recommendations/*.md
+reports/recommendations/*.png
+
 # Generated data quality fixtures and Phase 3 outputs (uploaded by CI)
 data/raw/students.csv
 data/raw/career_skills.csv

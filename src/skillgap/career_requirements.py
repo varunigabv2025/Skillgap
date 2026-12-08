@@ -50,8 +50,10 @@ def validate_requirements_frame(frame: pd.DataFrame) -> pd.DataFrame:
     return result.reset_index(drop=True)
 
 
-def load_career_requirements(path: str | Path = DEFAULT_REQUIREMENTS_PATH) -> pd.DataFrame:
+def load_career_requirements(path: str | Path | pd.DataFrame = DEFAULT_REQUIREMENTS_PATH) -> pd.DataFrame:
     """Load the table from disk and apply the repository's data validation rules."""
+    if isinstance(path, pd.DataFrame):
+        return validate_requirements_frame(path)
     source = Path(path)
     if not source.is_file():
         raise FileNotFoundError(f"career requirements file not found: {source}")

@@ -31,9 +31,10 @@ Core machine learning functionality will not depend on external LLM APIs. Rule-b
 3. **Data Preprocessing and Exploratory Analysis** — create a controlled messy fixture, clean and quarantine invalid rows, inspect data quality, and visualize data before modeling.
 4. **Career Classification and Model Evaluation** — compare seven reproducible classifiers, tune on training-only cross-validation, and evaluate a selected pipeline on an untouched test split.
 5. **Weighted Skill Gap Analysis and Career Comparison** — compare assessed skills with authored requirements and report coverage, completeness, and deterministic priority scores.
-6. **API and Persistence** — expose validated functionality through FastAPI and PostgreSQL.
-7. **Frontend Experience** — build the React and TypeScript student interface.
-8. **Testing and Delivery** — add appropriate tests, Docker support, and GitHub Actions.
+6. **Content-Based Recommendations** — rank learning resources and practical projects against weighted skill gaps, preferences, career relevance, difficulty, and prerequisites.
+7. **API and Persistence** — expose validated functionality through FastAPI and PostgreSQL.
+8. **Frontend Experience** — build the React and TypeScript student interface.
+9. **Testing and Delivery** — add appropriate tests, Docker support, and GitHub Actions.
 
 Each phase will be implemented only after it is explicitly requested.
 
@@ -44,6 +45,7 @@ Each phase will be implemented only after it is explicitly requested.
 - **Phase 3 — Data Preprocessing and Exploratory Analysis:** implemented; GitHub Actions creates an optional corrupted copy, preprocesses it, validates the clean stage, produces EDA reports/plots, runs tests, and uploads artifacts.
 - **Phase 4 — Career Classification and Model Evaluation:** implemented; GitHub Actions trains and compares seven models, performs bounded training-only tuning, evaluates the selected pipeline, generates example predictions, and uploads model/report artifacts.
 - **Phase 5 — Weighted Skill Gap Analysis and Career Comparison:** implemented; GitHub Actions analyzes the eight example profiles against all supported careers and publishes JSON/CSV/Markdown reports and six visualizations.
+- **Phase 6 — Content-Based Recommendations:** implemented; deterministic NumPy cosine similarity and configurable ranking recommend learning resources and practical projects, with readiness checks, manual-judgment evaluation, and CI reports.
 
 ## Phase 2 datasets
 
@@ -143,6 +145,33 @@ Phase 5 writes generated analyses, a career comparison CSV, a Markdown
 summary, and six plots under `reports/skill_gap/`. CI uploads these as
 `skillgap-phase-5-reports` and adds actual Phase 4 test metrics plus Phase 5
 example coverage to the GitHub Actions job summary.
+
+## Phase 6 content-based recommendations
+
+The Phase 6 engine is a deterministic content-based recommender, not a trained
+collaborative-filtering model. It uses the ten shared skill dimensions,
+Phase 5 weighted gaps, authored career relevance, NumPy cosine similarity,
+and transparent configurable ranking components. Incomplete assessments stay
+unknown. Resource prerequisite and difficulty readiness use documented,
+configurable illustrative thresholds. Recommendations and scores are guidance,
+not probabilities or evidence of mastery.
+
+After generating and validating the Phase 2 catalogs, request recommendations:
+
+```powershell
+python -m src.skillgap.recommendation --profile-json examples/student_profiles.json --career "Machine Learning Engineer" --kind combined --top-k 5 --requirements data/raw/career_skills.csv --resources data/raw/resources.csv --projects data/raw/projects.csv --output reports/recommendations/example.json
+python -m src.skillgap.recommendation --profile-json examples/student_profiles.json --career "Machine Learning Engineer" --for-skill machine_learning --kind combined --top-k 5 --requirements data/raw/career_skills.csv --resources data/raw/resources.csv --projects data/raw/projects.csv --output reports/recommendations/machine_learning.json
+python -m src.skillgap.recommendation --examples examples/student_profiles.json --kind resources --top-k 5 --requirements data/raw/career_skills.csv --resources data/raw/resources.csv --projects data/raw/projects.csv --output reports/recommendations/batch.json
+python -m src.skillgap.evaluate_recommendations --profiles examples/student_profiles.json --judgments examples/recommendation_relevance.json --requirements data/raw/career_skills.csv --resources data/raw/resources.csv --projects data/raw/projects.csv --report-dir reports/recommendations
+python -m pytest -q
+```
+
+Recommendation JSON, evaluation metrics, a baseline comparison CSV, a
+Markdown summary, and seven plots are written under `reports/recommendations/`.
+GitHub Actions publishes them as `skillgap-phase-6-reports`. Relevance
+judgments are manually authored skill-level examples and cannot establish
+student satisfaction or learning effectiveness. See
+[`docs/recommendation_system.md`](docs/recommendation_system.md) for details.
 
 ## Repository layout
 

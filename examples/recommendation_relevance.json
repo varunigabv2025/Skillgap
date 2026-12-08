@@ -1,0 +1,15 @@
+{
+  "judgment_type": "manually_authored_relevant_skills",
+  "synthetic_example_profiles": true,
+  "cases": [
+    {"profile_id":"ml_oriented","career":"Data Engineer","relevant_skills":["sql","cloud_computing","database_management"]},
+    {"profile_id":"data_science_oriented","career":"Machine Learning Engineer","relevant_skills":["deep_learning","cloud_computing"]},
+    {"profile_id":"backend_oriented","career":"Data Engineer","relevant_skills":["cloud_computing"]},
+    {"profile_id":"data_engineering_oriented","career":"Backend Developer","relevant_skills":["web_development"]},
+    {"profile_id":"mixed_interests","career":"Machine Learning Engineer","relevant_skills":["python","machine_learning","deep_learning"]},
+    {"profile_id":"beginner_profile","career":"Machine Learning Engineer","relevant_skills":["python","statistics","machine_learning"]},
+    {"profile_id":"partially_assessed","career":"Backend Developer","relevant_skills":["sql","data_structures"],"notes":"Only assessed skills are judged; unknown skills are not presumed deficient."},
+    {"profile_id":"similar_ml_ds","career":"Machine Learning Engineer","relevant_skills":["deep_learning","cloud_computing"]}
+  ],
+  "limitations": "Judgments are manually authored skill-level relevance examples, not observed student preferences, satisfaction, learning gains, or labor-market evidence."
+}

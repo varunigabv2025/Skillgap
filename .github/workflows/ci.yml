@@ -14,10 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -103,15 +103,37 @@ jobs:
           --visualize
           --github-summary "$GITHUB_STEP_SUMMARY"
 
-      - name: Run full Phase 4 test suite
-        run: python -m pytest -q
+      - name: Generate and evaluate Phase 6 recommendations and visualizations
+        run: >-
+          python -m src.skillgap.evaluate_recommendations
+          --profiles examples/student_profiles.json
+          --judgments examples/recommendation_relevance.json
+          --requirements data/raw/career_skills.csv
+          --resources data/raw/resources.csv
+          --projects data/raw/projects.csv
+          --report-dir reports/recommendations
+          --top-k 5
+          --github-summary "$GITHUB_STEP_SUMMARY"
 
-      - name: Run complete Phase 5 test suite
+      - name: Verify recommendation CLI and JSON export
+        run: >-
+          python -m src.skillgap.recommendation
+          --profile-json examples/student_profiles.json
+          --career "Machine Learning Engineer"
+          --for-skill machine_learning
+          --kind combined
+          --top-k 3
+          --requirements data/raw/career_skills.csv
+          --resources data/raw/resources.csv
+          --projects data/raw/projects.csv
+          --output reports/recommendations/cli_example.json
+
+      - name: Run complete test suite for Phases 1-6
         run: python -m pytest -q
 
       - name: Upload trained model artifacts
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: skillgap-phase-4-models
           path: |
@@ -122,7 +144,7 @@ jobs:
 
       - name: Upload Phase 4 evaluation and prediction reports
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: skillgap-phase-4-ml-reports
           path: |
@@ -135,7 +157,7 @@ jobs:
 
       - name: Upload Phase 5 reports
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: skillgap-phase-5-reports
           path: |
@@ -143,5 +165,18 @@ jobs:
             reports/skill_gap/*.csv
             reports/skill_gap/*.md
             reports/skill_gap/*.png
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Phase 6 recommendation reports
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: skillgap-phase-6-reports
+          path: |
+            reports/recommendations/*.json
+            reports/recommendations/*.csv
+            reports/recommendations/*.md
+            reports/recommendations/*.png
           if-no-files-found: error
           retention-days: 14
