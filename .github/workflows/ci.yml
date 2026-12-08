@@ -28,7 +28,6 @@ jobs:
           --health-retries 5
     env:
       SKILLGAP_DATABASE_URL: postgresql+psycopg://skillgap:skillgap@localhost:5432/skillgap
-      SKILLGAP_TEST_DATABASE_URL: postgresql+psycopg://skillgap:skillgap@localhost:5432/skillgap
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -250,6 +249,8 @@ jobs:
         run: python -m alembic upgrade head
 
       - name: Run complete suite with Phase 9 PostgreSQL integration tests
+        env:
+          SKILLGAP_TEST_DATABASE_URL: postgresql+psycopg://skillgap:skillgap@localhost:5432/skillgap
         run: |
           mkdir -p reports/backend
           python -m pytest -q --junitxml=reports/backend/junit.xml
