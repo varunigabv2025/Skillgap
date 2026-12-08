@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "description": "Illustrative educational prerequisite assumptions. Proficiency thresholds are configurable and are not verified industry standards.",
+  "requirement_sources": [
+    "Illustrative project design assumptions aligned with the SkillGap synthetic skill catalog."
+  ],
+  "skills": {
+    "python": {"prerequisites": []},
+    "sql": {"prerequisites": []},
+    "statistics": {"prerequisites": []},
+    "machine_learning": {"prerequisites": [
+      {"skill": "python", "minimum_proficiency": 60, "type": "mandatory", "description": "Python fundamentals support implementation of model workflows.", "source": "Illustrative educational assumption."},
+      {"skill": "statistics", "minimum_proficiency": 50, "type": "recommended", "description": "Statistics is useful preparation for interpreting model behavior.", "source": "Illustrative educational assumption."}
+    ]},
+    "deep_learning": {"prerequisites": [
+      {"skill": "machine_learning", "minimum_proficiency": 60, "type": "mandatory", "description": "Machine learning concepts provide context for neural models.", "source": "Illustrative educational assumption."}
+    ]},
+    "web_development": {"prerequisites": [
+      {"skill": "python", "minimum_proficiency": 45, "type": "recommended", "description": "Python may support backend learning activities.", "source": "Illustrative educational assumption."}
+    ]},
+    "data_structures": {"prerequisites": []},
+    "cloud_computing": {"prerequisites": [
+      {"skill": "python", "minimum_proficiency": 40, "type": "recommended", "description": "Basic scripting is useful for cloud exercises.", "source": "Illustrative educational assumption."}
+    ]},
+    "database_management": {"prerequisites": [
+      {"skill": "sql", "minimum_proficiency": 60, "type": "mandatory", "description": "SQL fundamentals precede database management exercises.", "source": "Illustrative educational assumption."}
+    ]},
+    "data_visualization": {"prerequisites": [
+      {"skill": "python", "minimum_proficiency": 40, "type": "recommended", "description": "Basic scripting supports common visualization workflows.", "source": "Illustrative educational assumption."}
+    ]}
+  }
+}

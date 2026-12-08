@@ -16,7 +16,7 @@ import pandas as pd
 import seaborn as sns
 from sklearn.metrics import (
     accuracy_score, classification_report, confusion_matrix, f1_score,
-    precision_score, recall_score,
+    make_scorer, precision_score, recall_score,
 )
 from sklearn.model_selection import StratifiedKFold, cross_validate, learning_curve
 
@@ -24,8 +24,11 @@ from .data_validation import CAREERS
 from .model_registry import MODEL_NAMES, RANDOM_SEED, build_classifier
 
 SCORING = {
-    "accuracy": "accuracy", "macro_precision": "precision_macro",
-    "macro_recall": "recall_macro", "macro_f1": "f1_macro", "weighted_f1": "f1_weighted",
+    "accuracy": "accuracy",
+    "macro_precision": make_scorer(precision_score, average="macro", zero_division=0),
+    "macro_recall": make_scorer(recall_score, average="macro", zero_division=0),
+    "macro_f1": make_scorer(f1_score, average="macro", zero_division=0),
+    "weighted_f1": make_scorer(f1_score, average="weighted", zero_division=0),
 }
 PLOT_NAMES = (
     "01_cv_accuracy_comparison.png", "02_cv_macro_f1_comparison.png",

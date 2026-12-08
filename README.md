@@ -173,6 +173,29 @@ judgments are manually authored skill-level examples and cannot establish
 student satisfaction or learning effectiveness. See
 [`docs/recommendation_system.md`](docs/recommendation_system.md) for details.
 
+## Phase 7 prerequisite-aware learning roadmaps
+
+Phase 7 combines Phase 5 gap analysis with Phase 6 content recommendations to
+create prerequisite-aware learning tasks, weekly schedules, milestones, and
+JSON-backed progress records. The prerequisite graph lives in
+`data/config/skill_prerequisites.json`; its proficiency thresholds are
+illustrative, configurable educational assumptions. Activities and estimated
+hours do not prove mastery or guarantee completion dates. Adaptive updates are
+rule-based and preserve prior progress history.
+
+```powershell
+python -m src.skillgap.prerequisite_graph --validate
+python -m src.skillgap.roadmap_service --profile-json examples/student_profiles.json --profile-id beginner_profile --career "Machine Learning Engineer" --weekly-hours 6 --output reports/roadmap/roadmap.json
+python -m src.skillgap.roadmap_service --profile-json examples/student_profiles.json --profile-id beginner_profile --career "Machine Learning Engineer" --previous-roadmap reports/roadmap/roadmap.json --reassess-skill python --score 75 --output reports/roadmap/revised.json
+python -m src.skillgap.roadmap_examples --profiles examples/student_profiles.json --report-dir reports/roadmap
+python -m pytest -q
+```
+
+Roadmap reports and nine visualizations are written under `reports/roadmap/`;
+CI publishes them as `skillgap-phase-7-reports`. See
+[`docs/learning_roadmap.md`](docs/learning_roadmap.md) for implementation and
+limitations.
+
 ## Repository layout
 
 ```text

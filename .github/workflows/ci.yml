@@ -65,7 +65,7 @@ jobs:
 
       - name: Upload Phase 3 datasets and analysis artifacts
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: skillgap-phase-3-reports
           path: |
@@ -128,7 +128,15 @@ jobs:
           --projects data/raw/projects.csv
           --output reports/recommendations/cli_example.json
 
-      - name: Run complete test suite for Phases 1-6
+      - name: Validate prerequisite configuration and generate Phase 7 roadmaps
+        run: >-
+          python -m src.skillgap.roadmap_examples
+          --profiles examples/student_profiles.json
+          --graph data/config/skill_prerequisites.json
+          --report-dir reports/roadmap
+          --github-summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Run complete test suite for Phases 1-7
         run: python -m pytest -q
 
       - name: Upload trained model artifacts
@@ -178,5 +186,18 @@ jobs:
             reports/recommendations/*.csv
             reports/recommendations/*.md
             reports/recommendations/*.png
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Phase 7 roadmap reports
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: skillgap-phase-7-reports
+          path: |
+            reports/roadmap/*.json
+            reports/roadmap/*.csv
+            reports/roadmap/*.md
+            reports/roadmap/*.png
           if-no-files-found: error
           retention-days: 14

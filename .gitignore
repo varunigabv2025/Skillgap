@@ -65,6 +65,12 @@ reports/recommendations/*.csv
 reports/recommendations/*.md
 reports/recommendations/*.png
 
+# Generated Phase 7 learning roadmap reports (published by CI)
+reports/roadmap/*.json
+reports/roadmap/*.csv
+reports/roadmap/*.md
+reports/roadmap/*.png
+
 # Generated data quality fixtures and Phase 3 outputs (uploaded by CI)
 data/raw/students.csv
 data/raw/career_skills.csv
