@@ -45,6 +45,13 @@ desktop.ini
 models/*.joblib
 models/*.pkl
 models/*.pickle
+models/*.json
+
+# Generated Phase 4 reports (uploaded by CI)
+reports/ml/*.json
+reports/ml/*.csv
+reports/ml/*.png
+reports/ml/*.md
 
 # Generated data quality fixtures and Phase 3 outputs (uploaded by CI)
 data/raw/students_messy.csv

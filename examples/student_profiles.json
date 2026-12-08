@@ -1,0 +1,12 @@
+{
+  "profiles": [
+    {"profile_id":"ml_oriented","python":92,"sql":62,"statistics":82,"machine_learning":91,"deep_learning":84,"web_development":30,"data_structures":78,"cloud_computing":58,"database_management":54,"data_visualization":68},
+    {"profile_id":"data_science_oriented","python":86,"sql":78,"statistics":91,"machine_learning":78,"deep_learning":57,"web_development":29,"data_structures":68,"cloud_computing":45,"database_management":61,"data_visualization":90},
+    {"profile_id":"backend_oriented","python":78,"sql":84,"statistics":50,"machine_learning":32,"deep_learning":24,"web_development":91,"data_structures":85,"cloud_computing":72,"database_management":89,"data_visualization":45},
+    {"profile_id":"data_engineering_oriented","python":79,"sql":91,"statistics":54,"machine_learning":43,"deep_learning":28,"web_development":49,"data_structures":77,"cloud_computing":91,"database_management":93,"data_visualization":65},
+    {"profile_id":"mixed_interests","python":76,"sql":78,"statistics":73,"machine_learning":74,"deep_learning":55,"web_development":71,"data_structures":76,"cloud_computing":70,"database_management":74,"data_visualization":77},
+    {"profile_id":"beginner_profile","python":22,"sql":18,"statistics":25,"machine_learning":12,"deep_learning":8,"web_development":29,"data_structures":21,"cloud_computing":15,"database_management":20,"data_visualization":31},
+    {"profile_id":"partially_assessed","python":80,"sql":72,"statistics":null,"machine_learning":76,"deep_learning":null,"web_development":null,"data_structures":70,"cloud_computing":null,"database_management":null,"data_visualization":81},
+    {"profile_id":"similar_ml_ds","python":85,"sql":72,"statistics":84,"machine_learning":82,"deep_learning":68,"web_development":34,"data_structures":74,"cloud_computing":53,"database_management":59,"data_visualization":81}
+  ]
+}

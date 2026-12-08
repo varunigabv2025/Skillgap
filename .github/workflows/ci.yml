@@ -74,3 +74,46 @@ jobs:
             reports/eda/*.json
           if-no-files-found: error
           retention-days: 14
+
+      - name: Train, tune, select, and evaluate Phase 4 model
+        run: >-
+          python -m src.skillgap.train_model
+          --data data/raw/students.csv
+          --report-dir reports/ml
+          --model-dir models
+          --seed 42
+          --cv-folds 5
+
+      - name: Generate example predictions
+        run: >-
+          python -m src.skillgap.predict
+          --examples examples/student_profiles.json
+          --model-dir models
+          --output reports/ml/example_predictions.json
+
+      - name: Run full Phase 4 test suite
+        run: python -m pytest -q
+
+      - name: Upload trained model artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillgap-phase-4-models
+          path: |
+            models/career_classifier.joblib
+            models/model_metadata.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Phase 4 evaluation and prediction reports
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillgap-phase-4-ml-reports
+          path: |
+            reports/ml/*.json
+            reports/ml/*.csv
+            reports/ml/*.png
+            reports/ml/*.md
+          if-no-files-found: error
+          retention-days: 14

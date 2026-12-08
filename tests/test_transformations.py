@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import pytest
 from sklearn.compose import ColumnTransformer
+import numpy as np
+import pandas as pd
 
 from src.skillgap.data_validation import SKILLS
 from src.skillgap.generate_dataset import generate_student_profiles
@@ -33,3 +35,17 @@ def test_unknown_scaler_and_forbidden_categorical_columns_are_rejected() -> None
         build_feature_pipeline(scaler="robust")
     with pytest.raises(ValueError, match="cannot be model features"):
         build_feature_pipeline(categorical_columns=["career"])
+
+
+def test_imputation_and_scaling_fit_on_training_partition_only() -> None:
+    train = pd.DataFrame({column: [0.0, 10.0, 20.0] for column in SKILLS})
+    train.loc[1, "python"] = np.nan
+    test = pd.DataFrame({column: [1000.0] for column in SKILLS})
+    pipeline = build_feature_pipeline(scaler="standard")
+    pipeline.fit(train)
+    numeric = pipeline.named_transformers_["numeric"]
+    assert numeric.named_steps["imputer"].statistics_[0] == 10.0
+    assert numeric.named_steps["scaler"].mean_[0] == 10.0
+    transformed = pipeline.transform(test)
+    assert transformed.shape == (1, len(SKILLS))
+    assert transformed[0, 0] > 1.0
