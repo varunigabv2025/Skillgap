@@ -46,6 +46,16 @@ Each phase will be implemented only after it is explicitly requested.
 - **Phase 4 — Career Classification and Model Evaluation:** implemented; GitHub Actions trains and compares seven models, performs bounded training-only tuning, evaluates the selected pipeline, generates example predictions, and uploads model/report artifacts.
 - **Phase 5 — Weighted Skill Gap Analysis and Career Comparison:** implemented; GitHub Actions analyzes the eight example profiles against all supported careers and publishes JSON/CSV/Markdown reports and six visualizations.
 - **Phase 6 — Content-Based Recommendations:** implemented; deterministic NumPy cosine similarity and configurable ranking recommend learning resources and practical projects, with readiness checks, manual-judgment evaluation, and CI reports.
+- **Phase 7 — Prerequisite-Aware Learning Roadmaps:** implemented with prerequisite graph validation, scheduling, progress tracking, and adaptive roadmaps.
+- **Phase 8 — Explainable AI and Prediction Reliability:** model inspection, native and permutation importance, local explanations with optional SHAP, feature response, sensitivity, bounded counterfactuals, reliability metrics, and uncertainty indicators.
+
+Phase 8 reports and plots are uploaded as the `skillgap-phase-8-reports` GitHub Actions artifact. Run locally after Phase 4 training:
+
+```powershell
+python -m src.skillgap.explainability --profiles examples/student_profiles.json --data data/raw/students.csv --model-dir models --report-dir reports/explainability --counterfactual-target "Machine Learning Engineer" --permutation-repeats 10 --seed 42
+```
+
+Phase 8 does not establish causation, real-world career suitability, or employability. A counterfactual is hypothetical, skill coverage is separate from classifier probability, and students remain free to select any career. See [docs/explainable_ai.md](docs/explainable_ai.md) for methodology and limitations.
 
 ## Phase 2 datasets
 

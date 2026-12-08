@@ -28,12 +28,13 @@ jobs:
 
       - name: Verify required imports
         run: >-
-          python -c "import numpy, pandas, sklearn, matplotlib, seaborn;
+          python -c "import numpy, pandas, sklearn, matplotlib, seaborn, shap;
           print('NumPy', numpy.__version__);
           print('Pandas', pandas.__version__);
           print('Scikit-learn', sklearn.__version__);
           print('Matplotlib', matplotlib.__version__);
-          print('Seaborn', seaborn.__version__)"
+          print('Seaborn', seaborn.__version__);
+          print('SHAP', shap.__version__)"
 
       - name: Generate synthetic datasets
         run: >-
@@ -94,6 +95,18 @@ jobs:
           --model-dir models
           --output reports/ml/example_predictions.json
 
+      - name: Generate Phase 8 explainability and reliability reports
+        run: >-
+          python -m src.skillgap.explainability
+          --profiles examples/student_profiles.json
+          --data data/raw/students.csv
+          --model-dir models
+          --report-dir reports/explainability
+          --counterfactual-target "Machine Learning Engineer"
+          --permutation-repeats 10
+          --seed 42
+          --github-summary "$GITHUB_STEP_SUMMARY"
+
       - name: Generate Phase 5 example gap analyses and visualizations
         run: >-
           python -m src.skillgap.skill_gap
@@ -138,6 +151,11 @@ jobs:
 
       - name: Run complete test suite for Phases 1-7
         run: python -m pytest -q
+
+      - name: Add validation status to job summary
+        if: success()
+        run: >-
+          echo "Phase 8 validation: complete pytest suite passed." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload trained model artifacts
         if: success()
@@ -199,5 +217,14 @@ jobs:
             reports/roadmap/*.csv
             reports/roadmap/*.md
             reports/roadmap/*.png
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Phase 8 explainability reports
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: skillgap-phase-8-reports
+          path: reports/explainability/*
           if-no-files-found: error
           retention-days: 14

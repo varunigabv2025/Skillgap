@@ -71,6 +71,12 @@ reports/roadmap/*.csv
 reports/roadmap/*.md
 reports/roadmap/*.png
 
+# Generated Phase 8 explainability and reliability reports (uploaded by CI)
+reports/explainability/*.json
+reports/explainability/*.csv
+reports/explainability/*.md
+reports/explainability/*.png
+
 # Generated data quality fixtures and Phase 3 outputs (uploaded by CI)
 data/raw/students.csv
 data/raw/career_skills.csv

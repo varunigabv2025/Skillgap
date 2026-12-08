@@ -35,3 +35,37 @@ Synthetic career classification performance does not establish real-world
 career suitability. Do not treat predictions as definitive judgments about
 ability, employability, or future success. Review the generated metrics and
 source assumptions before using the model even in a classroom demonstration.
+
+## Phase 8 interpretability and reliability
+
+Global importance is classifier-specific (signed Logistic Regression
+coefficients with mean absolute magnitude, or tree impurity decrease). The
+separate permutation report is calculated on an internal training-only
+validation split using macro F1; it does not use the final test partition.
+Local median-reference score contrasts and SHAP (when available) explain model
+outputs, not skill coverage, recommendations, or roadmap order. Importance and
+feature response do not establish causation. Counterfactuals are bounded,
+hypothetical model outputs and are not guaranteed to be globally minimal or
+realistic.
+
+Probability reliability metrics are computed only for evaluation on the
+untouched Phase 4 test partition; no calibration is fitted. Brier score, log
+loss, expected calibration error, reliability plots, and score margins are
+reported in `reports/explainability/model_reliability.json`. Calibration on
+synthetic data does not establish real-world reliability. See
+`docs/explainable_ai.md` for methods and limitations and the generated
+`reports/explainability/explainability_summary.md` for this run's measured
+results.
+
+The Phase 8 local run selected `LogisticRegression` (C=1.0). On its 200-row
+untouched synthetic test partition, accuracy was 0.8650, macro F1 0.8643, and
+weighted F1 0.8643. The largest mean absolute coefficient magnitudes were
+`machine_learning` (1.3645), `deep_learning` (1.2566), and
+`web_development` (1.1264). Training-only validation permutation importance
+ranked `web_development` first (macro-F1 decrease 0.1773 ± 0.0302), followed by
+`deep_learning` (0.1019 ± 0.0179) and `machine_learning` (0.0839 ± 0.0213).
+Held-out reliability metrics were multiclass Brier 0.2046, log loss 0.3353,
+and top-label ECE 0.0618. They were evaluated, not fitted or calibrated.
+Local SHAP was unavailable because the machine could not resolve PyPI; the
+deterministic reference-contrast fallback generated local explanations. CI
+verifies the pinned SHAP package and records whether SHAP execution succeeds.
