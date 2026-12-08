@@ -93,3 +93,21 @@ def test_batch_authorization_failure_rolls_back_all_predictions(client, profile)
     history = client.get(f"/api/v1/profiles/{profile_id}/predictions", headers={"X-Profile-Token": token})
     assert history.status_code == 200
     assert history.json()["items"] == []
+
+
+def test_roadmap_routes_use_persisted_roadmap_and_task_ids(client, profile):
+    profile_id, token = profile
+    headers = {"X-Profile-Token": token}
+    created = client.post("/api/v1/roadmaps", headers=headers,
+                          json={"profile_id": profile_id, "career": "Machine Learning Engineer"})
+    assert created.status_code == 201
+    roadmap = created.json()
+    roadmap_id = roadmap["roadmap_id"]
+    fetched = client.get(f"/api/v1/roadmaps/{roadmap_id}", headers=headers)
+    assert fetched.status_code == 200
+    assert fetched.json()["roadmap_id"] == roadmap_id
+    tasks = client.get(f"/api/v1/roadmaps/{roadmap_id}/tasks", headers=headers)
+    assert tasks.status_code == 200
+    assert {task["task_id"] for task in roadmap["tasks"]} == {
+        task["task_id"] for task in tasks.json()["items"]
+    }

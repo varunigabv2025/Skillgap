@@ -54,6 +54,30 @@ def _save_tasks(db, roadmap_row, planned):
     return task_rows
 
 
+def _persisted_snapshot(roadmap_row, planned, task_rows):
+    """Return engine output with every exposed identifier mapped to persisted rows."""
+    snapshot = planned.to_dict()
+    planner_to_database_id = {planner_id: task.task_id for planner_id, task in task_rows.items()}
+    snapshot["roadmap_id"] = roadmap_row.roadmap_id
+    snapshot["student_id"] = roadmap_row.profile_id
+    for task in snapshot.get("tasks", []):
+        task["task_id"] = planner_to_database_id[task["task_id"]]
+        task["prerequisite_task_ids"] = [planner_to_database_id[item]
+                                         for item in task.get("prerequisite_task_ids", [])
+                                         if item in planner_to_database_id]
+    for milestone in snapshot.get("milestones", []):
+        milestone["task_ids"] = [planner_to_database_id[item] for item in milestone.get("task_ids", [])
+                                  if item in planner_to_database_id]
+    schedule = snapshot.get("weekly_schedule", {})
+    for session in schedule.get("sessions", []):
+        if session.get("task_id") in planner_to_database_id:
+            session["task_id"] = planner_to_database_id[session["task_id"]]
+    for task in schedule.get("unscheduled_tasks", []):
+        if task.get("task_id") in planner_to_database_id:
+            task["task_id"] = planner_to_database_id[task["task_id"]]
+    return snapshot
+
+
 @router.post("/roadmaps", status_code=201)
 def create_roadmap(body: RoadmapRequest, request: Request, x_profile_token: str | None = Header(default=None), db: Session = Depends(get_db)):
     from backend.app.api.v1.endpoints.intelligence import _authorized
@@ -66,19 +90,21 @@ def create_roadmap(body: RoadmapRequest, request: Request, x_profile_token: str 
         weekly_capacity_hours=body.weekly_hours,
         estimated_duration_weeks=planned.weekly_schedule.get("estimated_completion_weeks", 0),
         target_career=body.career, snapshot=planned.to_dict())
-    db.add(row); db.flush(); _save_tasks(db, row, planned)
+    db.add(row); db.flush()
+    task_rows = _save_tasks(db, row, planned)
+    row.snapshot = _persisted_snapshot(row, planned, task_rows)
     db.add(ProgressEvent(profile_id=body.profile_id, roadmap_id=row.roadmap_id,
         event_type="roadmap_created", payload={"version": 1, "task_count": len(planned.tasks)}))
     db.commit()
-    return {"roadmap_id": row.roadmap_id, "version": row.version, **planned.to_dict()}
+    return {**row.snapshot, "roadmap_id": row.roadmap_id, "version": row.version}
 
 
 @router.get("/roadmaps/{roadmap_id}")
 def get_roadmap(roadmap_id: str, x_profile_token: str | None = Header(default=None), db: Session = Depends(get_db)):
     row = _roadmap_owned(roadmap_id, x_profile_token, db)
-    return {"roadmap_id": row.roadmap_id, "profile_id": row.profile_id, "version": row.version,
-            "weekly_capacity_hours": row.weekly_capacity_hours, "target_career": row.target_career,
-            **row.snapshot}
+    return {**row.snapshot, "roadmap_id": row.roadmap_id, "profile_id": row.profile_id,
+            "version": row.version, "weekly_capacity_hours": row.weekly_capacity_hours,
+            "target_career": row.target_career}
 
 
 @router.get("/profiles/{profile_id}/roadmaps")
@@ -191,13 +217,14 @@ def revise(roadmap_id: str, body: Reassessment, request: Request, x_profile_toke
     row.snapshot = planned.to_dict(); row.version = new_version
     row.estimated_duration_weeks = planned.weekly_schedule.get("estimated_completion_weeks", 0)
     db.query(RoadmapTask).filter(RoadmapTask.roadmap_id == row.roadmap_id).delete(synchronize_session=False)
-    _save_tasks(db, row, planned)
+    task_rows = _save_tasks(db, row, planned)
+    row.snapshot = _persisted_snapshot(row, planned, task_rows)
     db.add(RoadmapRevision(roadmap_id=row.roadmap_id, previous_version=previous, new_version=new_version,
         reason=f"reassessment: {body.skill_id}", summary={"skill_id": body.skill_id, "proficiency": body.proficiency}))
     db.add(ProgressEvent(profile_id=row.profile_id, roadmap_id=row.roadmap_id,
         event_type="roadmap_revised", payload={"version": new_version, "skill_id": body.skill_id}))
     db.commit()
-    return {"roadmap_id": row.roadmap_id, "version": row.version, "roadmap": planned.to_dict()}
+    return {"roadmap_id": row.roadmap_id, "version": row.version, "roadmap": row.snapshot}
 
 
 @router.get("/roadmaps/{roadmap_id}/revisions")
