@@ -32,6 +32,10 @@ def create_messy_data(frame: pd.DataFrame, seed: int = 42) -> tuple[pd.DataFrame
     if len(positions) < 10:
         raise ValueError("at least 10 rows are required to create controlled corruptions")
     chosen = positions[:10]
+    # Pandas columns inferred as integer cannot accept deliberate strings on
+    # every supported version. Object dtype makes the malformed fixture explicit.
+    for column in ("python", "sql", "statistics"):
+        result[column] = result[column].astype(object)
     set_value(int(chosen[0]), "python", np.nan, "missing_skill_values")
     set_value(int(chosen[1]), "python", 120, "scores_above_100")
     set_value(int(chosen[2]), "sql", -8, "negative_scores")
