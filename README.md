@@ -30,7 +30,7 @@ Core machine learning functionality will not depend on external LLM APIs. Rule-b
 2. **Data Collection and Generation** — create reproducible synthetic profiles, illustrative career requirements, learning resources, project ideas, and dataset validation.
 3. **Data Preprocessing and Exploratory Analysis** — create a controlled messy fixture, clean and quarantine invalid rows, inspect data quality, and visualize data before modeling.
 4. **Career Classification and Model Evaluation** — compare seven reproducible classifiers, tune on training-only cross-validation, and evaluate a selected pipeline on an untouched test split.
-5. **Skill Gap and Learning Roadmap** — compare skill profiles and order learning steps using prerequisite relationships.
+5. **Weighted Skill Gap Analysis and Career Comparison** — compare assessed skills with authored requirements and report coverage, completeness, and deterministic priority scores.
 6. **API and Persistence** — expose validated functionality through FastAPI and PostgreSQL.
 7. **Frontend Experience** — build the React and TypeScript student interface.
 8. **Testing and Delivery** — add appropriate tests, Docker support, and GitHub Actions.
@@ -43,6 +43,7 @@ Each phase will be implemented only after it is explicitly requested.
 - **Phase 2 — Data Collection and Generation:** implemented; GitHub Actions generates, validates, tests, and uploads the four datasets as a workflow artifact.
 - **Phase 3 — Data Preprocessing and Exploratory Analysis:** implemented; GitHub Actions creates an optional corrupted copy, preprocesses it, validates the clean stage, produces EDA reports/plots, runs tests, and uploads artifacts.
 - **Phase 4 — Career Classification and Model Evaluation:** implemented; GitHub Actions trains and compares seven models, performs bounded training-only tuning, evaluates the selected pipeline, generates example predictions, and uploads model/report artifacts.
+- **Phase 5 — Weighted Skill Gap Analysis and Career Comparison:** implemented; GitHub Actions analyzes the eight example profiles against all supported careers and publishes JSON/CSV/Markdown reports and six visualizations.
 
 ## Phase 2 datasets
 
@@ -116,6 +117,32 @@ trained pipeline, not hardcoded. GitHub Actions publishes
 `skillgap-phase-4-models` and `skillgap-phase-4-ml-reports` artifacts for 14
 days. Synthetic career classification performance does not establish
 real-world career suitability or employability.
+
+## Phase 5 skill gap analysis
+
+Phase 5 provides a deterministic, rule-based analysis separate from Phase 4 ML
+predictions. It loads career requirements from `data/raw/career_skills.csv`;
+intentionally undefined role/skill pairs remain not applicable. Missing scores
+remain unassessed, and zero is a measured score. Weighted coverage uses only
+assessed applicable requirements and is marked partial when assessment is
+incomplete. Priority scores sort current gaps; they do not encode prerequisite
+order or represent a probability of employment, success, or ability.
+
+After generating the source datasets, list careers or analyze a supplied JSON
+profile:
+
+```powershell
+python -m src.skillgap.career_requirements --validate data/raw/career_skills.csv
+python -m src.skillgap.skill_gap --list-careers --requirements data/raw/career_skills.csv
+python -m src.skillgap.skill_gap --profile-json examples/student_profiles.json --career "Machine Learning Engineer" --requirements data/raw/career_skills.csv --output reports/skill_gap/selected_career.json --visualize
+python -m src.skillgap.skill_gap --profile-json examples/student_profiles.json --compare --requirements data/raw/career_skills.csv --output reports/skill_gap/career_comparison.json
+python -m src.skillgap.skill_gap --examples examples/student_profiles.json --requirements data/raw/career_skills.csv --report-dir reports/skill_gap --visualize
+```
+
+Phase 5 writes generated analyses, a career comparison CSV, a Markdown
+summary, and six plots under `reports/skill_gap/`. CI uploads these as
+`skillgap-phase-5-reports` and adds actual Phase 4 test metrics plus Phase 5
+example coverage to the GitHub Actions job summary.
 
 ## Repository layout
 

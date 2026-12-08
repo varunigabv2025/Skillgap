@@ -53,7 +53,17 @@ reports/ml/*.csv
 reports/ml/*.png
 reports/ml/*.md
 
+# Generated Phase 5 analysis outputs (published by CI)
+reports/skill_gap/*.json
+reports/skill_gap/*.csv
+reports/skill_gap/*.md
+reports/skill_gap/*.png
+
 # Generated data quality fixtures and Phase 3 outputs (uploaded by CI)
+data/raw/students.csv
+data/raw/career_skills.csv
+data/raw/resources.csv
+data/raw/projects.csv
 data/raw/students_messy.csv
 data/raw/students_messy_manifest.json
 data/processed/*.csv

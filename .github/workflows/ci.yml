@@ -45,6 +45,9 @@ jobs:
       - name: Validate generated CSV datasets
         run: python -m src.skillgap.data_validation --data-dir data/raw
 
+      - name: Validate career requirements for Phase 5
+        run: python -m src.skillgap.career_requirements --validate data/raw/career_skills.csv
+
       - name: Create optional messy preprocessing fixture
         run: python -m src.skillgap.create_messy_data --input data/raw/students.csv --output data/raw/students_messy.csv --seed 42
 
@@ -91,7 +94,19 @@ jobs:
           --model-dir models
           --output reports/ml/example_predictions.json
 
+      - name: Generate Phase 5 example gap analyses and visualizations
+        run: >-
+          python -m src.skillgap.skill_gap
+          --examples examples/student_profiles.json
+          --requirements data/raw/career_skills.csv
+          --report-dir reports/skill_gap
+          --visualize
+          --github-summary "$GITHUB_STEP_SUMMARY"
+
       - name: Run full Phase 4 test suite
+        run: python -m pytest -q
+
+      - name: Run complete Phase 5 test suite
         run: python -m pytest -q
 
       - name: Upload trained model artifacts
@@ -115,5 +130,18 @@ jobs:
             reports/ml/*.csv
             reports/ml/*.png
             reports/ml/*.md
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Phase 5 reports
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillgap-phase-5-reports
+          path: |
+            reports/skill_gap/*.json
+            reports/skill_gap/*.csv
+            reports/skill_gap/*.md
+            reports/skill_gap/*.png
           if-no-files-found: error
           retention-days: 14
