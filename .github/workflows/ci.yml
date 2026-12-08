@@ -12,6 +12,23 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: skillgap
+          POSTGRES_USER: skillgap
+          POSTGRES_PASSWORD: skillgap
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U skillgap -d skillgap"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      SKILLGAP_DATABASE_URL: postgresql+psycopg://skillgap:skillgap@localhost:5432/skillgap
+      SKILLGAP_TEST_DATABASE_URL: postgresql+psycopg://skillgap:skillgap@localhost:5432/skillgap
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -226,5 +243,42 @@ jobs:
         with:
           name: skillgap-phase-8-reports
           path: reports/explainability/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Apply Phase 9 PostgreSQL migrations
+        run: python -m alembic upgrade head
+
+      - name: Run complete suite with Phase 9 PostgreSQL integration tests
+        run: |
+          mkdir -p reports/backend
+          python -m pytest -q --junitxml=reports/backend/junit.xml
+
+      - name: Publish Phase 9 test results
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import xml.etree.ElementTree as ET
+          root = ET.parse("reports/backend/junit.xml").getroot()
+          suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
+          tests = sum(int(suite.attrib.get("tests", 0)) for suite in suites)
+          failures = sum(int(suite.attrib.get("failures", 0)) for suite in suites)
+          errors = sum(int(suite.attrib.get("errors", 0)) for suite in suites)
+          skipped = sum(int(suite.attrib.get("skipped", 0)) for suite in suites)
+          print("## Phase 9 backend tests")
+          print(f"- Tests: {tests}; failures: {failures}; errors: {errors}; skipped: {skipped}")
+          PY
+
+      - name: Run PostgreSQL end-to-end API demonstration and generate report
+        run: python -m backend.demo --output-dir reports/backend
+
+      - name: Publish Phase 9 API demonstration results
+        run: cat reports/backend/phase9_report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Phase 9 backend reports
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: skillgap-phase-9-reports
+          path: reports/backend/*
           if-no-files-found: error
           retention-days: 14

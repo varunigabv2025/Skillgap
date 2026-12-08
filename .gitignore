@@ -77,6 +77,9 @@ reports/explainability/*.csv
 reports/explainability/*.md
 reports/explainability/*.png
 
+# Generated Phase 9 backend validation reports (published by CI)
+reports/backend/*
+
 # Generated data quality fixtures and Phase 3 outputs (uploaded by CI)
 data/raw/students.csv
 data/raw/career_skills.csv

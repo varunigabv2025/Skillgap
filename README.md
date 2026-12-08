@@ -33,8 +33,8 @@ Core machine learning functionality will not depend on external LLM APIs. Rule-b
 5. **Weighted Skill Gap Analysis and Career Comparison** — compare assessed skills with authored requirements and report coverage, completeness, and deterministic priority scores.
 6. **Content-Based Recommendations** — rank learning resources and practical projects against weighted skill gaps, preferences, career relevance, difficulty, and prerequisites.
 7. **API and Persistence** — expose validated functionality through FastAPI and PostgreSQL.
-8. **Frontend Experience** — build the React and TypeScript student interface.
-9. **Testing and Delivery** — add appropriate tests, Docker support, and GitHub Actions.
+8. **Explainable AI and Prediction Reliability** — expose transparent explanations, robustness checks, and uncertainty indicators.
+9. **Backend Testing and Delivery** — validate the API and PostgreSQL persistence, demonstrate end-to-end behavior, and publish CI reports.
 
 Each phase will be implemented only after it is explicitly requested.
 
@@ -48,6 +48,11 @@ Each phase will be implemented only after it is explicitly requested.
 - **Phase 6 — Content-Based Recommendations:** implemented; deterministic NumPy cosine similarity and configurable ranking recommend learning resources and practical projects, with readiness checks, manual-judgment evaluation, and CI reports.
 - **Phase 7 — Prerequisite-Aware Learning Roadmaps:** implemented with prerequisite graph validation, scheduling, progress tracking, and adaptive roadmaps.
 - **Phase 8 — Explainable AI and Prediction Reliability:** model inspection, native and permutation importance, local explanations with optional SHAP, feature response, sensitivity, bounded counterfactuals, reliability metrics, and uncertainty indicators.
+
+Phase 9 adds the FastAPI/PostgreSQL backend, profile-scoped API access, database
+migrations, end-to-end validation, and CI artifact generation. See
+[docs/backend_api.md](docs/backend_api.md) for API startup, privacy behavior,
+database tables, and validation commands.
 
 Phase 8 reports and plots are uploaded as the `skillgap-phase-8-reports` GitHub Actions artifact. Run locally after Phase 4 training:
 
@@ -245,6 +250,11 @@ The test suite checks library imports and core pipeline, preprocessing, model, a
 ## Continuous integration
 
 GitHub Actions runs on pushes and pull requests targeting `main`. The Ubuntu job uses Python 3.12, installs the pinned dependencies from `requirements.txt`, verifies NumPy, Pandas, Scikit-learn, Matplotlib, and Seaborn imports, then runs the Pytest smoke tests.
+
+The workflow also provisions a temporary PostgreSQL service for Phase 9,
+applies Alembic migrations, runs PostgreSQL integration tests and an API
+demonstration, and uploads the generated backend report as
+`skillgap-phase-9-reports`.
 
 On some managed Windows systems, Windows Application Control may block Pandas native extension modules with an error such as `An Application Control policy has blocked this file.` This is an operating-system policy restriction, not evidence that changing or downgrading project dependencies will fix the issue. Do not disable or bypass the policy; ask an authorized administrator to review the block. Cloud CI provides a separate supported environment for validating the project.
 
