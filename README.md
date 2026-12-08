@@ -27,7 +27,7 @@ Core machine learning functionality will not depend on external LLM APIs. Rule-b
 ## Planned development phases
 
 1. **Project Foundation** — repository setup, dependencies, documentation, and a smoke test.
-2. **Data and Domain Design** — define skill and career data, validation rules, and transparent synthetic-data limitations.
+2. **Data Collection and Generation** — create reproducible synthetic profiles, illustrative career requirements, learning resources, project ideas, and dataset validation.
 3. **Exploratory Data Analysis** — inspect and visualize data before modeling.
 4. **Career Recommendation Model** — train, evaluate, and explain a reproducible baseline model with leakage-aware splits.
 5. **Skill Gap and Learning Roadmap** — compare skill profiles and order learning steps using prerequisite relationships.
@@ -36,6 +36,30 @@ Core machine learning functionality will not depend on external LLM APIs. Rule-b
 8. **Testing and Delivery** — add appropriate tests, Docker support, and GitHub Actions.
 
 Each phase will be implemented only after it is explicitly requested.
+
+## Current development progress
+
+- **Phase 1 — Project Foundation:** complete.
+- **Phase 2 — Data Collection and Generation:** implemented; GitHub Actions generates, validates, tests, and uploads the four datasets as a workflow artifact.
+
+## Phase 2 datasets
+
+- data/raw/students.csv contains 1,000 synthetic profiles, balanced across four illustrative career labels. Every row is marked is_synthetic=True.
+- data/raw/career_skills.csv contains illustrative skill thresholds and normalized relative weights. These values are manually authored and are not verified industry standards.
+- data/raw/resources.csv contains three difficulty levels for each of the ten skills. Links that could not be inspected are marked unverified.
+- data/raw/projects.csv contains 24 learning-oriented project ideas spanning all four careers and three difficulty levels.
+
+All student scores are generated with NumPy using seed 42 by default. These datasets are educational examples, not evidence of career suitability, job readiness, or real-world skill distributions.
+
+## Generate, validate, and test Phase 2 data
+
+Run from the repository root:
+
+    python -m src.skillgap.generate_dataset --output-dir data/raw --students-per-career 250 --seed 42
+    python -m src.skillgap.data_validation --data-dir data/raw
+    python -m pytest -q
+
+GitHub Actions runs the same generation, validation, import, and test checks on Ubuntu with Python 3.12. Successful runs upload the generated CSV files as the skillgap-phase-2-datasets artifact for 14 days.
 
 ## Repository layout
 

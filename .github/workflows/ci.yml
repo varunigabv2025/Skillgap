@@ -35,5 +35,24 @@ jobs:
           print('Matplotlib', matplotlib.__version__);
           print('Seaborn', seaborn.__version__)"
 
+      - name: Generate synthetic datasets
+        run: >-
+          python -m src.skillgap.generate_dataset
+          --output-dir data/raw
+          --students-per-career 250
+          --seed 42
+
+      - name: Validate generated CSV datasets
+        run: python -m src.skillgap.data_validation --data-dir data/raw
+
       - name: Run smoke tests
         run: python -m pytest -q
+
+      - name: Upload generated datasets
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillgap-phase-2-datasets
+          path: data/raw/*.csv
+          if-no-files-found: error
+          retention-days: 14
