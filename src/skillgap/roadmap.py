@@ -161,5 +161,6 @@ def generate_roadmap(profile: dict[str, Any], career: str, *, graph, weekly_hour
                               {"completion_pct": 0.0, "completed_tasks": sum(t.status == "completed" for t in tasks),
                                "total_tasks": len(tasks), "remaining_learning_hours": sum(t.estimated_learning_hours or 0 for t in tasks if t.status != "completed"),
                                "available_next_tasks": [t.task_id for t in tasks if t.status in {"available", "assessment_required"}],
-                               "blocked_tasks": [t.task_id for t in tasks if t.status == "blocked"]}, [], limitations)
+                               "blocked_tasks": [t.task_id for t in tasks if t.status == "blocked"]}, [], limitations,
+                              skill_assessments=scores)
     return roadmap

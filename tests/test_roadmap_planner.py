@@ -36,6 +36,9 @@ def test_unassessed_skill_is_explicit_and_no_gap_roadmap_is_empty():
     assessments = [task for task in roadmap.tasks if task.task_type == "assessment"]
     assert all(task.current_assessed_proficiency is None for task in assessments)
     assert all(task.status == "assessment_required" for task in assessments)
+    result = evaluate_roadmap(roadmap, graph)
+    assert result["missing_prerequisite_tasks"] == []
+    assert result["prerequisite_skill_coverage"] == 1.0
     met = dict.fromkeys(SKILLS, 100)
     empty = generate_roadmap(met, "Machine Learning Engineer", graph=graph)
     assert not empty.tasks

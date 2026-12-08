@@ -136,13 +136,14 @@ class LearningRoadmap:
     progress_summary: dict[str, Any] = field(default_factory=dict)
     revisions: list[dict[str, Any]] = field(default_factory=list)
     limitations: list[str] = field(default_factory=list)
+    skill_assessments: dict[str, float | None] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {"roadmap_id": self.roadmap_id, "student_id": self.student_id,
                 "target_career": self.target_career, "tasks": [task.to_dict() for task in self.tasks],
                 "milestones": self.milestones, "weekly_schedule": self.weekly_schedule,
                 "progress_summary": self.progress_summary, "revisions": self.revisions,
-                "limitations": self.limitations}
+                "limitations": self.limitations, "skill_assessments": self.skill_assessments}
 
     @classmethod
     def from_dict(cls, value: dict[str, Any]) -> "LearningRoadmap":
@@ -159,4 +160,5 @@ def roadmap_from_dict(value: dict[str, Any]) -> LearningRoadmap:
         tasks.append(LearningTask(**row))
     return LearningRoadmap(value["roadmap_id"], value.get("student_id"), value["target_career"], tasks,
                            value.get("milestones", []), value.get("weekly_schedule", {}),
-                           value.get("progress_summary", {}), value.get("revisions", []), value.get("limitations", []))
+                           value.get("progress_summary", {}), value.get("revisions", []), value.get("limitations", []),
+                           value.get("skill_assessments", {}))

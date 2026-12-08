@@ -55,6 +55,7 @@ def update_task_status(roadmap: LearningRoadmap, task_id: str, status: str, *, s
         if incomplete:
             raise ProgressError(f"task prerequisites are not complete: {', '.join(incomplete)}")
         roadmap.progress_summary["verified_skill_scores"] = {key: value for key, value in profile.items() if value is not None}
+        roadmap.skill_assessments.update({key: value for key, value in profile.items() if value is not None})
         if task.task_type == "assessment" and profile[task.skill] is None:
             raise ProgressError("assessment task requires a recorded score")
     task.status = status
@@ -87,6 +88,7 @@ def reassess_skill(roadmap: LearningRoadmap, skill: str, score: float) -> Learni
         raise ProgressError("skill score must be between 0 and 100")
     profile = roadmap.progress_summary.setdefault("verified_skill_scores", {})
     profile[skill] = float(score)
+    roadmap.skill_assessments[skill] = float(score)
     for task in roadmap.tasks:
         if task.skill == skill:
             if task.task_type == "assessment":

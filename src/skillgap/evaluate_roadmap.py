@@ -17,12 +17,24 @@ def evaluate_roadmap(roadmap, graph, gap_analysis=None) -> dict:
                 violations.append({"type": "task_order", "prerequisite": dep, "dependent": task.task_id})
     skill_ids = {task.skill for task in tasks if task.task_type in {"learning", "assessment"}}
     missing_prereqs = []
+    prerequisite_count = 0
+    prerequisite_covered = 0
     for task in tasks:
         if task.task_type != "learning":
             continue
         for prerequisite in graph.predecessors(task.skill):
-            if graph.edges[prerequisite, task.skill]["type"] == MANDATORY and prerequisite not in skill_ids:
-                missing_prereqs.append({"prerequisite": prerequisite, "dependent": task.skill})
+            edge = graph.edges[prerequisite, task.skill]
+            if edge["type"] != MANDATORY:
+                continue
+            score = roadmap.skill_assessments.get(prerequisite)
+            if score is not None and score >= edge["minimum_proficiency"]:
+                continue
+            prerequisite_count += 1
+            if prerequisite in skill_ids:
+                prerequisite_covered += 1
+            else:
+                missing_prereqs.append({"prerequisite": prerequisite, "dependent": task.skill,
+                                        "required_proficiency": edge["minimum_proficiency"], "assessed_proficiency": score})
     weekly = Counter()
     for session in roadmap.weekly_schedule.get("sessions", []):
         weekly[session["week"]] += session["hours"]
@@ -32,8 +44,7 @@ def evaluate_roadmap(roadmap, graph, gap_analysis=None) -> dict:
     activity_duplicates = sorted(item for item, count in Counter(i for i in activities if i).items() if count > 1)
     target_skills = set(gap_analysis.identified_skill_gaps) | set(gap_analysis.unassessed_skills) if gap_analysis else skill_ids
     target_coverage = len(target_skills & skill_ids) / len(target_skills) if target_skills else 1.0
-    prerequisite_needed = {u for task in tasks if task.task_type == "learning" for u, _, attrs in graph.in_edges(task.skill, data=True) if attrs["type"] == MANDATORY}
-    prerequisite_coverage = len(prerequisite_needed & skill_ids) / len(prerequisite_needed) if prerequisite_needed else 1.0
+    prerequisite_coverage = prerequisite_covered / prerequisite_count if prerequisite_count else 1.0
     # Baseline is simple descending weighted gap order; measure broken skill-level dependencies.
     priorities = {task.skill: task.priority_score for task in tasks if task.task_type == "learning"}
     baseline = sorted(priorities, key=lambda skill: (-priorities[skill], skill))
