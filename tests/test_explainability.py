@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -139,7 +140,8 @@ def test_shap_execution_or_explicit_fallback(fitted_model, tmp_path):
 def test_visualizations_write_real_files(fitted_model, tmp_path):
     model, frame, _ = fitted_model
     values = extract_global_importance(model)["items"]
-    assert (tmp_path / "importance.png").name == plot_importance(values, tmp_path / "importance.png").split("\\")[-1]
+    importance_path = Path(plot_importance(values, tmp_path / "importance.png"))
+    assert importance_path.name == "importance.png"
     files = plot_feature_response(model, frame.iloc[:12], [SKILLS[0]], tmp_path)
     assert files and all(__import__("pathlib").Path(path).is_file() for path in files)
 
