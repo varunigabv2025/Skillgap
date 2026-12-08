@@ -28,7 +28,7 @@ Core machine learning functionality will not depend on external LLM APIs. Rule-b
 
 1. **Project Foundation** — repository setup, dependencies, documentation, and a smoke test.
 2. **Data Collection and Generation** — create reproducible synthetic profiles, illustrative career requirements, learning resources, project ideas, and dataset validation.
-3. **Exploratory Data Analysis** — inspect and visualize data before modeling.
+3. **Data Preprocessing and Exploratory Analysis** — create a controlled messy fixture, clean and quarantine invalid rows, inspect data quality, and visualize data before modeling.
 4. **Career Recommendation Model** — train, evaluate, and explain a reproducible baseline model with leakage-aware splits.
 5. **Skill Gap and Learning Roadmap** — compare skill profiles and order learning steps using prerequisite relationships.
 6. **API and Persistence** — expose validated functionality through FastAPI and PostgreSQL.
@@ -41,6 +41,7 @@ Each phase will be implemented only after it is explicitly requested.
 
 - **Phase 1 — Project Foundation:** complete.
 - **Phase 2 — Data Collection and Generation:** implemented; GitHub Actions generates, validates, tests, and uploads the four datasets as a workflow artifact.
+- **Phase 3 — Data Preprocessing and Exploratory Analysis:** implemented; GitHub Actions creates an optional corrupted copy, preprocesses it, validates the clean stage, produces EDA reports/plots, runs tests, and uploads artifacts.
 
 ## Phase 2 datasets
 
@@ -60,6 +61,34 @@ Run from the repository root:
     python -m pytest -q
 
 GitHub Actions runs the same generation, validation, import, and test checks on Ubuntu with Python 3.12. Successful runs upload the generated CSV files as the skillgap-phase-2-datasets artifact for 14 days.
+
+## Phase 3 preprocessing and EDA
+
+The generated student CSV remains the unmodified source. The optional
+`students_messy.csv` fixture is reproducibly corrupted (seed 42 by default)
+only to exercise the cleaning pipeline; it is not training input. The
+preprocessor standardizes headers and known career labels, converts invalid
+scores to missing values, removes exact row duplicates, quarantines conflicting
+or unusable student IDs/targets, and preserves valid extreme scores. Missing
+skill values remain missing for later train-split-only imputation. A JSON report
+records input/clean/quarantine counts, quality checks, and IQR outlier flags.
+
+Run the Phase 3 steps from the repository root:
+
+```powershell
+python -m src.skillgap.create_messy_data --input data/raw/students.csv --output data/raw/students_messy.csv --seed 42
+python -m src.skillgap.preprocessing --input data/raw/students_messy.csv --output-dir data/processed
+python -m src.skillgap.preprocessing --validate data/processed/students_clean.csv
+python -m src.skillgap.eda --data-dir data/raw --output-dir reports/eda --messy data/raw/students_messy.csv --clean data/processed/students_clean.csv
+python -m pytest -q
+```
+
+The notebook `notebooks/01_data_exploration.ipynb` reuses these modules. EDA
+tables/plots and generated CSVs are CI artifacts, not tracked source data.
+The career requirements table has 36 authored pairs rather than the 40-pair
+career-skill product: four role/skill thresholds are intentionally undefined;
+their absence does not imply the skill is irrelevant. All student datasets
+remain synthetic and illustrative.
 
 ## Repository layout
 

@@ -45,3 +45,11 @@ desktop.ini
 models/*.joblib
 models/*.pkl
 models/*.pickle
+
+# Generated data quality fixtures and Phase 3 outputs (uploaded by CI)
+data/raw/students_messy.csv
+data/raw/students_messy_manifest.json
+data/processed/*.csv
+data/processed/*.json
+reports/eda/*.png
+reports/eda/*.json

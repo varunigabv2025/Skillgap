@@ -45,14 +45,32 @@ jobs:
       - name: Validate generated CSV datasets
         run: python -m src.skillgap.data_validation --data-dir data/raw
 
-      - name: Run smoke tests
+      - name: Create optional messy preprocessing fixture
+        run: python -m src.skillgap.create_messy_data --input data/raw/students.csv --output data/raw/students_messy.csv --seed 42
+
+      - name: Preprocess student profiles
+        run: python -m src.skillgap.preprocessing --input data/raw/students_messy.csv --output-dir data/processed
+
+      - name: Validate cleaned stage
+        run: python -m src.skillgap.preprocessing --validate data/processed/students_clean.csv
+
+      - name: Generate EDA reports and plots
+        run: python -m src.skillgap.eda --data-dir data/raw --output-dir reports/eda --messy data/raw/students_messy.csv --clean data/processed/students_clean.csv
+
+      - name: Run complete test suite
         run: python -m pytest -q
 
-      - name: Upload generated datasets
+      - name: Upload Phase 3 datasets and analysis artifacts
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: skillgap-phase-2-datasets
-          path: data/raw/*.csv
+          name: skillgap-phase-3-reports
+          path: |
+            data/raw/*.csv
+            data/raw/*manifest.json
+            data/processed/*.csv
+            data/processed/*.json
+            reports/eda/*.png
+            reports/eda/*.json
           if-no-files-found: error
           retention-days: 14

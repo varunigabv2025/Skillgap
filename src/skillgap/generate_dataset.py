@@ -22,6 +22,17 @@ REQUIREMENT_SOURCE = (
     "Illustrative manually defined requirements; not verified industry standards."
 )
 
+# These four role/skill pairs are intentionally omitted from the illustrative
+# requirements. An omitted pair does not mean the skill is irrelevant.
+EXPECTED_CAREER_REQUIREMENT_OMISSIONS = frozenset(
+    {
+        ("Machine Learning Engineer", "web_development"),
+        ("Data Scientist", "web_development"),
+        ("Backend Developer", "deep_learning"),
+        ("Data Engineer", "deep_learning"),
+    }
+)
+
 # Mean skill scores are deliberately distinct but overlap. They are synthetic
 # labels for demonstrating a workflow, not claims about real career fit.
 CAREER_MEANS: dict[str, dict[str, float]] = {

@@ -73,7 +73,7 @@ real career suitability.
 ## career_skills.csv
 
 **Expected size:** 36 rows and 5 columns; 9 manually defined skill rows for
-each career.
+each career (not the full 40-pair career-by-skill product).
 
 | Column | Type | Allowed values / meaning |
 | --- | --- | --- |
@@ -85,6 +85,11 @@ each career.
 
 These requirements are manually authored in the generator. They are not
 collected from employers or statistically estimated from labor-market data.
+The following four career/skill pairs are intentionally undefined in this
+illustrative table: Machine Learning Engineer/web_development, Data
+Scientist/web_development, Backend Developer/deep_learning, and Data
+Engineer/deep_learning. Their omission means no illustrative threshold was
+assigned; it does not mean the skill is irrelevant to that career.
 
 ## resources.csv
 
