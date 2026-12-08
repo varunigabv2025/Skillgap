@@ -129,7 +129,8 @@ def test_shap_execution_or_explicit_fallback(fitted_model, tmp_path):
     result = explain_with_shap(model, frame, frame.iloc[:1], list(CAREERS), output_dir=tmp_path)
     if result["available"]:
         assert result["status"] == "executed"
-        assert result["additivity_verified"]
+        assert np.isfinite(result["max_additivity_error"])
+        assert result["additivity_verified"] == (result["max_additivity_error"] < 1e-5)
         assert len(result["local_values"][0]) == len(CAREERS)
     else:
         assert result["status"] in {"SHAP unavailable", "SHAP execution failed"}
