@@ -35,6 +35,7 @@ Core machine learning functionality will not depend on external LLM APIs. Rule-b
 7. **API and Persistence** — expose validated functionality through FastAPI and PostgreSQL.
 8. **Explainable AI and Prediction Reliability** — expose transparent explanations, robustness checks, and uncertainty indicators.
 9. **Backend Testing and Delivery** — validate the API and PostgreSQL persistence, demonstrate end-to-end behavior, and publish CI reports.
+10. **Interactive Frontend** — build a responsive React/TypeScript workspace over the existing profile, assessment, career, gap, recommendation, roadmap, progress, and explainability API.
 
 Each phase will be implemented only after it is explicitly requested.
 
@@ -53,6 +54,14 @@ Phase 9 adds the FastAPI/PostgreSQL backend, profile-scoped API access, database
 migrations, end-to-end validation, and CI artifact generation. See
 [docs/backend_api.md](docs/backend_api.md) for API startup, privacy behavior,
 database tables, and validation commands.
+
+Phase 10 adds a React and TypeScript workspace under `frontend/`, backed by the
+existing API without browser-side mock results. See the [frontend setup](docs/frontend_setup.md),
+[architecture](docs/frontend_architecture.md), [design system](docs/ui_design_system.md),
+and [API integration](docs/frontend_api_integration.md) documents. The UI includes
+anonymous profile creation, assessed versus unassessed skills, career exploration,
+gap analysis, recommendations, roadmap and progress screens, explainability, and
+profile settings. Phase 10 validation and local setup are documented there.
 
 Phase 8 reports and plots are uploaded as the `skillgap-phase-8-reports` GitHub Actions artifact. Run locally after Phase 4 training:
 

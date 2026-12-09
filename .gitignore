@@ -80,6 +80,14 @@ reports/explainability/*.png
 # Generated Phase 9 backend validation reports (published by CI)
 reports/backend/*
 
+# Phase 10 frontend local outputs (CI uploads these as workflow artifacts)
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/coverage/
+reports/frontend/*
+
 # Generated data quality fixtures and Phase 3 outputs (uploaded by CI)
 data/raw/students.csv
 data/raw/career_skills.csv
