@@ -284,10 +284,25 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Set up Node.js 22 for Phase 10
+  frontend:
+    name: Phase 10 frontend validation
+    runs-on: ubuntu-latest
+    outputs:
+      generated_lockfile: ${{ steps.frontend_lock.outputs.generated }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up pinned Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.5"
+
+      - name: Set up pinned npm
+        run: |
+          npm install --global npm@11.21.3
+          test "$(npm --version)" = "11.21.3"
+          node --version
 
       - name: Generate initial frontend lockfile when absent
         id: frontend_lock
@@ -331,13 +346,97 @@ jobs:
         working-directory: frontend
         run: npm run build
 
+      - name: Upload validated frontend build and lockfile
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: skillgap-phase-10-frontend-build
+          path: |
+            frontend/dist/**
+            frontend/package-lock.json
+            frontend/src/types/openapi.generated.d.ts
+            frontend/test-results/unit-junit.xml
+          if-no-files-found: error
+          retention-days: 14
+
+  frontend_e2e:
+    name: Phase 10 PostgreSQL browser validation
+    runs-on: ubuntu-latest
+    needs: [test, frontend]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: skillgap
+          POSTGRES_USER: skillgap
+          POSTGRES_PASSWORD: skillgap
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U skillgap -d skillgap"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      SKILLGAP_DATABASE_URL: postgresql+psycopg://skillgap:skillgap@localhost:5432/skillgap
+      SKILLGAP_TEST_DATABASE_URL: postgresql+psycopg://skillgap:skillgap@localhost:5432/skillgap
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install backend dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Download Phase 3 datasets
+        uses: actions/download-artifact@v7
+        with:
+          name: skillgap-phase-3-reports
+          path: .
+
+      - name: Download trained Phase 4 model
+        uses: actions/download-artifact@v7
+        with:
+          name: skillgap-phase-4-models
+          path: .
+
+      - name: Download validated frontend build and lockfile
+        uses: actions/download-artifact@v7
+        with:
+          name: skillgap-phase-10-frontend-build
+          path: .
+
+      - name: Apply PostgreSQL migrations
+        run: python -m alembic upgrade head
+
+      - name: Set up pinned Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.5"
+
+      - name: Set up pinned npm
+        run: |
+          npm install --global npm@11.21.3
+          test "$(npm --version)" = "11.21.3"
+          node --version
+
+      - name: Clean install locked frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
       - name: Install Playwright Chromium
         working-directory: frontend
         run: npx playwright install --with-deps chromium
 
       - name: Prepare Phase 10 report directory
         if: always()
-        run: mkdir -p reports/frontend/screenshots reports/frontend/traces frontend/test-results
+        run: mkdir -p reports/backend reports/frontend/screenshots reports/frontend/traces frontend/test-results
 
       - name: Start backend for Phase 10 browser integration
         run: |
@@ -361,7 +460,6 @@ jobs:
         if: always()
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import json
           from pathlib import Path
           import xml.etree.ElementTree as ET
           report = Path("reports/frontend")
@@ -369,7 +467,7 @@ jobs:
           dist = Path("frontend/dist")
           size = sum(file.stat().st_size for file in dist.rglob("*") if file.is_file()) if dist.exists() else 0
           print("## Phase 10 frontend validation")
-          print("- Lockfile generated during this run: ${{ steps.frontend_lock.outputs.generated }}")
+          print("- Lockfile generated during this run: ${{ needs.frontend.outputs.generated_lockfile }}")
           print(f"- Production bundle bytes: {size}")
           for label, path in (("Frontend unit tests", Path("frontend/test-results/unit-junit.xml")), ("Playwright and accessibility", Path("frontend/test-results/e2e-junit.xml"))):
               if path.exists():
