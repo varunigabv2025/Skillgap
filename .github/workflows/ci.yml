@@ -296,7 +296,7 @@ jobs:
           if [ -f package-lock.json ]; then
             echo "generated=false" >> "$GITHUB_OUTPUT"
           else
-            npm install --package-lock-only --ignore-scripts --no-audit
+            npm install --ignore-scripts --no-audit --no-fund
             echo "generated=true" >> "$GITHUB_OUTPUT"
           fi
 
