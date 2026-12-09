@@ -297,6 +297,7 @@ jobs:
             echo "generated=false" >> "$GITHUB_OUTPUT"
           else
             npm install --ignore-scripts --no-audit --no-fund
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
             echo "generated=true" >> "$GITHUB_OUTPUT"
           fi
 
