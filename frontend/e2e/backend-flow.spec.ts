@@ -71,7 +71,7 @@ test('real API workflow remains profile scoped from assessment through deletion'
   await page.screenshot({ path: `${screenshots}/roadmap-graph.png`, fullPage: true });
   await page.screenshot({ path: `${screenshots}/weekly-schedule.png`, fullPage: true });
   await page.getByRole('link', { name: 'Progress tracker' }).click();
-  await expect(page.getByRole('heading', { name: /progress tracker/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /progress tracker/i, level: 1 })).toBeVisible();
   await page.screenshot({ path: `${screenshots}/progress.png`, fullPage: true });
   await page.getByRole('link', { name: 'Explainable AI' }).click();
   await expect(page.getByRole('heading', { name: /inspect the model/i })).toBeVisible();
@@ -105,6 +105,7 @@ test('real API workflow remains profile scoped from assessment through deletion'
 
 test('landing page has no automated accessibility violations', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('.hero')).toHaveCSS('opacity', '1');
   const result = await new AxeBuilder({ page }).analyze();
   expect(result.violations).toEqual([]);
 });
@@ -120,7 +121,7 @@ test('profile access can be restored using the saved ID and key', async ({ page,
   await page.getByLabel('Profile access key').fill(profile.access_token);
   await page.getByRole('button', { name: /restore profile session/i }).click();
   await expect(page.getByRole('heading', { name: /welcome, restored learner/i })).toBeVisible();
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: /delete profile/i }).click();
   await page.getByRole('button', { name: /confirm deletion/i }).click();
   await expect(page.getByRole('heading', { name: /make your next/i })).toBeVisible();
