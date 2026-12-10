@@ -340,14 +340,14 @@ jobs:
         working-directory: frontend
         run: |
           mkdir -p test-results
-          npm test -- --reporter=junit --outputFile=test-results/unit-junit.xml
+          npm test -- --reporter=default --reporter=junit --outputFile=test-results/unit-junit.xml
 
       - name: Build production frontend
         working-directory: frontend
         run: npm run build
 
-      - name: Upload validated frontend build and lockfile
-        if: success()
+      - name: Upload frontend diagnostics, build, and lockfile
+        if: always()
         uses: actions/upload-artifact@v6
         with:
           name: skillgap-phase-10-frontend-build
@@ -356,7 +356,7 @@ jobs:
             frontend/package-lock.json
             frontend/src/types/openapi.generated.d.ts
             frontend/test-results/unit-junit.xml
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
 
   frontend_e2e:
