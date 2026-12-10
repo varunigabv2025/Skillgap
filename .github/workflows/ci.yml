@@ -287,8 +287,6 @@ jobs:
   frontend:
     name: Phase 10 frontend validation
     runs-on: ubuntu-latest
-    outputs:
-      generated_lockfile: ${{ steps.frontend_lock.outputs.generated }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -304,21 +302,11 @@ jobs:
           test "$(npm --version)" = "11.21.3"
           node --version
 
-      - name: Generate initial frontend lockfile when absent
-        id: frontend_lock
-        working-directory: frontend
-        run: |
-          if [ -f package-lock.json ]; then
-            echo "generated=false" >> "$GITHUB_OUTPUT"
-          else
-            npm install --ignore-scripts --no-audit --no-fund
-            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-            echo "generated=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Install locked frontend dependencies
         working-directory: frontend
-        run: npm ci
+        run: |
+          test -f package-lock.json
+          npm ci
 
       - name: Review frontend dependency advisories
         working-directory: frontend
@@ -474,7 +462,7 @@ jobs:
           dist = Path("frontend/dist")
           size = sum(file.stat().st_size for file in dist.rglob("*") if file.is_file()) if dist.exists() else 0
           print("## Phase 10 frontend validation")
-          print("- Lockfile generated during this run: ${{ needs.frontend.outputs.generated_lockfile }}")
+          print("- Committed frontend lockfile installed with npm ci.")
           print(f"- Production bundle bytes: {size}")
           for label, path in (("Frontend unit tests", Path("frontend/test-results/unit-junit.xml")), ("Playwright and accessibility", Path("frontend/test-results/e2e-junit.xml"))):
               if path.exists():
