@@ -96,7 +96,7 @@ test('real API workflow remains profile scoped from assessment through deletion'
   const denied = await request.get(`${root}/api/v1/profiles/${profile.profile_id}`, { headers: { 'X-Profile-Token': 'invalid-profile-token' } });
   expect([401, 404]).toContain(denied.status());
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: /delete profile/i }).click();
   await page.getByRole('button', { name: /confirm deletion/i }).click();
   await expect(page.getByRole('heading', { name: /make your next/i })).toBeVisible();
