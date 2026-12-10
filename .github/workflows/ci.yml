@@ -404,13 +404,20 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: skillgap-phase-4-models
-          path: .
+          path: models/
 
       - name: Download validated frontend build and lockfile
         uses: actions/download-artifact@v7
         with:
           name: skillgap-phase-10-frontend-build
-          path: .
+          path: frontend/
+
+      - name: Verify downloaded browser test fixtures
+        run: |
+          test -f data/raw/career_skills.csv
+          test -f models/career_classifier.joblib
+          test -f frontend/package-lock.json
+          test -f frontend/dist/index.html
 
       - name: Apply PostgreSQL migrations
         run: python -m alembic upgrade head
