@@ -106,6 +106,9 @@ test('WCAG-oriented axe scans cover all implemented workspace views and sanitize
       for (const [label, name] of navigation) {
         if (width <= 760) await page.getByRole('button', { name: 'Open navigation' }).click();
         await page.getByRole('link', { name, exact: true }).click();
+        if (label === 'Explainable AI') {
+          await expect(page.getByRole('heading', { name: 'Model and explanation capability' })).toBeVisible();
+        }
         const dimensions = await page.evaluate(() => {
           const controls = [...document.querySelectorAll<HTMLElement>(
             'main button, main a, main input, main select, main textarea',
