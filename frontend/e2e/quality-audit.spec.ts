@@ -110,6 +110,9 @@ test('WCAG-oriented axe scans cover all implemented workspace views and sanitize
         if (width <= 760) {
           await expect(page.getByRole('button', { name: 'Open navigation' })).toHaveAttribute('aria-expanded', 'false');
         }
+        if (label === 'Career explorer') {
+          await expect(page.getByRole('button', { name: 'Choose this career' }).first()).toBeVisible();
+        }
         if (label === 'Explainable AI') {
           await expect(page.getByRole('heading', { name: 'Model and explanation capability' })).toBeVisible();
         }
