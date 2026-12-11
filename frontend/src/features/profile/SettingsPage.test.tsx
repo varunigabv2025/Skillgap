@@ -35,7 +35,8 @@ describe('profile settings', () => {
     fireEvent.click(screen.getByRole('button', { name: /delete profile/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/delete this profile permanently/i);
     fireEvent.click(screen.getByRole('button', { name: /confirm deletion/i }));
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Network unavailable.'));
+    const deletionError = await screen.findByText('Network unavailable.');
+    expect(deletionError).toHaveAttribute('role', 'alert');
     expect(useSession.getState().profile?.profile_id).toBe('profile-synthetic-2');
   });
 });
