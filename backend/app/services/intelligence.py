@@ -1,13 +1,12 @@
-from pathlib import Path
 
 import pandas as pd
 
 from src.skillgap.career_comparison import compare_careers
-from src.skillgap.career_requirements import DEFAULT_REQUIREMENTS_PATH, load_career_requirements
-from src.skillgap.data_validation import CAREERS, SKILLS
+from src.skillgap.career_requirements import load_career_requirements
+from src.skillgap.data_validation import SKILLS
 from src.skillgap.model_persistence import load_model
 from src.skillgap.predict import validate_profile
-from src.skillgap.prerequisite_graph import DEFAULT_PREREQUISITES_PATH, load_prerequisite_graph
+from src.skillgap.prerequisite_graph import load_prerequisite_graph
 from src.skillgap.recommendation import recommend_for_career
 from src.skillgap.roadmap import generate_roadmap
 from src.skillgap.skill_gap import analyze_skill_gaps

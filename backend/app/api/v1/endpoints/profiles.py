@@ -1,12 +1,12 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.app.database import get_db
 from backend.app.exceptions import APIProblem
-from backend.app.models import CareerGoal, CareerPrediction, LearningRoadmap, SkillAssessment, SkillGapAnalysis, StudentProfile
+from backend.app.models import SkillAssessment, StudentProfile
 from backend.app.schemas.api import (AssessmentPut, AssessmentSnapshot, ProfileCreated,
                                     ProfileCreate, ProfileDetails, ProfilePatch)
 from backend.app.security import issue_profile_token, require_profile

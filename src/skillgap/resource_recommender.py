@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+
 from dataclasses import dataclass, field
 from math import isfinite
 from numbers import Real
@@ -100,7 +101,6 @@ def recommend_resources(
     matrix = np.vstack([resource_skill_vector(row.skill, career=analysis.target_career,
                                               requirements=requirements) for row in candidates])
     similarities = batch_cosine_similarity(query, matrix)
-    gap_total = sum(gaps.values())
     output = []
     for row, similarity in zip(candidates, similarities, strict=True):
         prerequisite_names = [item.strip() for item in row.prerequisites.split(";") if item.strip().casefold() not in {"none", "no prerequisites", ""}]

@@ -8,7 +8,7 @@ from backend.app.database import get_db
 from backend.app.exceptions import APIProblem
 from backend.app.models import (CareerGoal, LearningRoadmap, ProgressEvent, RoadmapRevision,
                                 RoadmapTask, SkillAssessment)
-from backend.app.schemas.api import CareerRequest, Reassessment, RoadmapRequest, TaskPatch
+from backend.app.schemas.api import Reassessment, RoadmapRequest, TaskPatch
 from backend.app.security import require_profile, token_hash
 from backend.app.services.intelligence import require_static_data, serialize_roadmap, skill_profile_from_rows
 from src.skillgap.data_validation import SKILLS
@@ -81,7 +81,7 @@ def _persisted_snapshot(roadmap_row, planned, task_rows):
 @router.post("/roadmaps", status_code=201)
 def create_roadmap(body: RoadmapRequest, request: Request, x_profile_token: str | None = Header(default=None), db: Session = Depends(get_db)):
     from backend.app.api.v1.endpoints.intelligence import _authorized
-    profile = _authorized(body.profile_id, x_profile_token, db)
+    _authorized(body.profile_id, x_profile_token, db)
     career_goal = CareerGoal(profile_id=body.profile_id, target_career=body.career)
     planned = serialize_roadmap(_skills(db, body.profile_id), body.career, require_static_data(request)["graph"],
                                body.weekly_hours, body.profile_id)
@@ -230,7 +230,7 @@ def revise(roadmap_id: str, body: Reassessment, request: Request, x_profile_toke
 
 @router.get("/roadmaps/{roadmap_id}/revisions")
 def revisions(roadmap_id: str, x_profile_token: str | None = Header(default=None), db: Session = Depends(get_db)):
-    row = _roadmap_owned(roadmap_id, x_profile_token, db)
+    _roadmap_owned(roadmap_id, x_profile_token, db)
     rows = db.scalars(select(RoadmapRevision).where(RoadmapRevision.roadmap_id == roadmap_id)
                       .order_by(RoadmapRevision.created_at)).all()
     return {"items": [{"previous_version": r.previous_version, "new_version": r.new_version,

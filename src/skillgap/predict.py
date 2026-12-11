@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+
 import argparse
 import json
 import math
@@ -11,9 +12,9 @@ from typing import Any
 
 import pandas as pd
 
-from .data_validation import CAREERS, SKILLS
+from .data_validation import SKILLS
 from .model_persistence import ModelArtifactError, load_model
-from .train_model import DEFAULT_MODEL_DIR, ROOT
+from .train_model import DEFAULT_MODEL_DIR
 
 MIN_ASSESSED_SKILLS = 3
 PREDICTION_NOTE = (

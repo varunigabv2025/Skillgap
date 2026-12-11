@@ -43,7 +43,7 @@ describe('skill assessment', () => {
     saveAssessment.mockRejectedValueOnce(new Error('Profile access is required.'));
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={client}><MemoryRouter><AssessmentPage/></MemoryRouter></QueryClientProvider>);
-    fireEvent.change(await screen.findByLabelText('python proficiency'), { target: { value: '50' } });
+    fireEvent.change(await screen.findByRole('combobox', { name: 'python proficiency' }), { target: { value: '50' } });
     fireEvent.click(screen.getByRole('button', { name: /save assessment/i }));
     expect(await screen.findByText('Profile access is required.')).toBeInTheDocument();
     expect(screen.queryByText(/assessment saved to your profile/i)).not.toBeInTheDocument();

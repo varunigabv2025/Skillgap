@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+
 from pathlib import Path
 
 import matplotlib
@@ -13,7 +14,7 @@ import pandas as pd
 import seaborn as sns
 
 from .analysis_schema import CareerComparison, CareerSkillGapAnalysis
-from .data_validation import CAREERS, SKILLS
+from .data_validation import SKILLS
 
 PLOT_NAMES = (
     "01_current_vs_required.png",

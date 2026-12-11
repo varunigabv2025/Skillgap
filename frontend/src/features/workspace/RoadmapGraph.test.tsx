@@ -15,7 +15,7 @@ describe('roadmap graph alternatives and controls', () => {
     render(<RoadmapGraph tasks={[{ task_id: 'task-a', title: 'Synthetic Python practice', status: 'available',
       prerequisite_task_ids: [], estimated_learning_hours: 2 }]} onUpdate={onUpdate}/>);
     fireEvent.click(screen.getByText(/accessible task list/i));
-    expect(screen.getByText(/synthetic python practice · available · 2 hours/i)).toBeInTheDocument();
+    expect(screen.getByRole('listitem')).toHaveTextContent(/synthetic python practice · available · 2 hours/i);
     fireEvent.click(screen.getByRole('button', { name: /start task/i }));
     expect(onUpdate).toHaveBeenCalledWith('task-a', 'in_progress');
   });

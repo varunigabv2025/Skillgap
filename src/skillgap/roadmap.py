@@ -1,11 +1,11 @@
 """Prerequisite-aware, rule-based personalized learning roadmap planner."""
+
 from __future__ import annotations
 
 import hashlib
 from typing import Any
 
 from .analysis_schema import validate_skill_profile
-from .data_validation import SKILLS
 from .generate_dataset import generate_career_requirements, generate_learning_resources, generate_project_recommendations
 from .graph_algorithms import priority_topological_sort
 from .milestones import generate_milestones
@@ -19,7 +19,7 @@ from .skill_gap import analyze_skill_gaps
 
 
 def _task_id(kind: str, skill: str) -> str:
-    return f"{kind}_{hashlib.sha1(skill.encode('utf-8')).hexdigest()[:10]}"
+    return f"{kind}_{hashlib.sha256(skill.encode('utf-8')).hexdigest()[:10]}"
 
 
 def generate_roadmap(profile: dict[str, Any], career: str, *, graph, weekly_hours: float = 6.0,
@@ -102,9 +102,6 @@ def generate_roadmap(profile: dict[str, Any], career: str, *, graph, weekly_hour
                 task.status = "completed"
             tasks.append(task)
         # Estimated hours are an explicit educational heuristic; no trained duration model is used.
-        current = scores[skill] or 0.0
-        gap = max(needed[skill] - current, 0.0)
-        hours = max(2.0, min(20.0, round(gap / 5.0, 1)))
         learning_ids[skill] = _task_id("learn", skill)
     # Recommendations are content-based and reused from Phase 6.
     activity_index = {}
@@ -156,7 +153,7 @@ def generate_roadmap(profile: dict[str, Any], career: str, *, graph, weekly_hour
     limitations = list(analysis.limitations) + ["Roadmap rules and proficiency thresholds are illustrative educational assumptions.",
                  "Completing resources or projects does not automatically increase verified skill proficiency.",
                  "No activity is assigned when the supplied catalog lacks relevant content."]
-    roadmap = LearningRoadmap("roadmap_" + hashlib.sha1(f"{student_id}|{career}".encode()).hexdigest()[:12],
+    roadmap = LearningRoadmap("roadmap_" + hashlib.sha256(f"{student_id}|{career}".encode()).hexdigest()[:12],
                               student_id, career, tasks, milestones, schedule,
                               {"completion_pct": 0.0, "completed_tasks": sum(t.status == "completed" for t in tasks),
                                "total_tasks": len(tasks), "remaining_learning_hours": sum(t.estimated_learning_hours or 0 for t in tasks if t.status != "completed"),

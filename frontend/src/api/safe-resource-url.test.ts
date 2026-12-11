@@ -6,8 +6,9 @@ describe('external resource URL handling', () => {
     expect(safeResourceUrl('https://example.org/course')).toBe('https://example.org/course');
   });
 
-  it.each([undefined, null, 1, 'javascript:alert(1)', 'http://example.org', 'https://user:secret@example.org'])
-  ('rejects non-HTTPS, malformed, and credential-bearing values (%s)', (value) => {
-    expect(safeResourceUrl(value)).toBeNull();
-  });
+  it.each([undefined, null, 1, 'javascript:alert(1)', 'http://example.org', 'https://user:secret@example.org'])(
+    'rejects non-HTTPS, malformed, and credential-bearing values (%s)', (value) => {
+      expect(safeResourceUrl(value)).toBeNull();
+    },
+  );
 });

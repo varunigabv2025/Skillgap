@@ -1,6 +1,5 @@
 from datetime import date, timedelta
 
-import networkx as nx
 import pytest
 
 from src.skillgap.evaluate_roadmap import evaluate_roadmap

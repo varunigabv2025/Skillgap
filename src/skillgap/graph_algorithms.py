@@ -5,9 +5,10 @@ time and O(V+E) space. Priority sorting takes O((V+E) log V) time.
 """
 from __future__ import annotations
 
+
 import heapq
 from collections import deque
-from typing import Callable, Hashable, Iterable, Mapping
+from typing import Callable, Hashable, Mapping
 
 
 def _adjacency(graph, edge_filter: Callable[[dict], bool] | None = None) -> dict[Hashable, tuple[Hashable, ...]]:

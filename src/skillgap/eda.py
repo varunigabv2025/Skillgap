@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+
 import argparse
 import json
 from pathlib import Path
@@ -15,7 +16,7 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
-from .data_validation import CAREER_SKILL_COLUMNS, CAREERS, PROJECT_COLUMNS, RESOURCE_COLUMNS, SKILLS, STUDENT_COLUMNS
+from .data_validation import CAREERS, SKILLS
 
 ROOT = Path(__file__).resolve().parents[2]
 PLOT_NAMES = (

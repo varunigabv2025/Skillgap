@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+
 import argparse
 import json
 import os
@@ -106,7 +107,6 @@ def analyze_skill_gaps(
             weighted_gap=weighted_gap, skill_coverage=coverage, assessment_status=status,
             priority_score=priority_score, priority_tier=tier,
         ))
-    requirements_by_name = {item.skill: item for item in output}
     assessed = [item for item in output if item.importance_weight is not None and item.current_proficiency is not None]
     unassessed = [item for item in output if item.importance_weight is not None and item.current_proficiency is None]
     assessed_weight = float(sum(item.importance_weight or 0.0 for item in assessed))

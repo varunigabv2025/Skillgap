@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 from backend.app.database import get_db
 from backend.app.exceptions import APIProblem
 from backend.app.models import SkillAssessment
-from backend.app.security import require_profile
 from backend.app.schemas.api import ExplainRequest
 from backend.app.services.intelligence import skill_profile_from_rows
 from backend.app.api.v1.endpoints.intelligence import _authorized
@@ -89,7 +88,7 @@ def counterfactual(body: ExplainRequest, request: Request, x_profile_token: str 
 
 @router.get("/reliability")
 def reliability(request: Request):
-    model = _model(request)
+    _model(request)
     return {"available": True, "model_version": request.app.state.model_metadata.get("model_version"),
             "held_out_evaluation": request.app.state.model_metadata.get("final_test_results"),
             "interpretation": "Metrics describe performance on synthetic generated data and do not establish real-world suitability."}

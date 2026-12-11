@@ -324,7 +324,7 @@ jobs:
 
       - name: Run Ruff over Python source and tests
         if: always() && steps.quality-tools.outcome == 'success'
-        run: ruff check backend src tests
+        run: ruff check --select E4,E7,E9,F backend src tests
 
       - name: Run Bandit over application source
         if: always() && steps.quality-tools.outcome == 'success'
@@ -358,10 +358,6 @@ jobs:
           npm install --global npm@11.21.3
           test "$(npm --version)" = "11.21.3"
           test "$(node --version)" = "v22.23.5"
-
-      - name: Refresh lockfile for the Phase 11 coverage provider
-        working-directory: frontend
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Install locked frontend dependencies
         id: frontend-install
@@ -547,7 +543,7 @@ jobs:
           dist = Path("frontend/dist")
           size = sum(file.stat().st_size for file in dist.rglob("*") if file.is_file()) if dist.exists() else 0
           print("## Phase 11 frontend validation")
-          print("- Frontend dependencies installed with npm ci from the generated workflow lockfile.")
+          print("- Frontend dependencies installed with npm ci from the committed lockfile.")
           print(f"- Production bundle bytes: {size}")
           for label, path in (("Frontend unit tests", Path("frontend/test-results/unit-junit.xml")), ("Playwright and accessibility", Path("frontend/test-results/e2e-junit.xml"))):
               if path.exists():

@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-import pandas as pd
 import pytest
 
-from src.skillgap.data_validation import CAREERS, SKILLS
+from src.skillgap.data_validation import SKILLS
 from src.skillgap.generate_dataset import generate_student_profiles
 from src.skillgap.training_data import load_training_data, split_training_data
 

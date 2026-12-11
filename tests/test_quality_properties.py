@@ -13,7 +13,6 @@ from src.skillgap.similarity import cosine_similarity
 from src.skillgap.skill_gap import analyze_skill_gaps
 
 
-@pytest.fixture
 def one_skill_requirements():
     return pd.DataFrame([
         {"career": career, "skill": "python", "required_score": 60,
@@ -35,8 +34,8 @@ def test_cosine_similarity_is_symmetric_bounded_and_json_safe(values):
 
 @settings(max_examples=40, deadline=None)
 @given(st.one_of(st.none(), st.integers(min_value=0, max_value=100)))
-def test_skill_gap_bounds_and_assessment_completeness(value, one_skill_requirements):
-    result = analyze_skill_gaps({"python": value}, "Data Scientist", one_skill_requirements).to_dict()
+def test_skill_gap_bounds_and_assessment_completeness(value):
+    result = analyze_skill_gaps({"python": value}, "Data Scientist", one_skill_requirements()).to_dict()
     completeness = result["assessment_completeness"]["completeness_pct"]
     assert 0 <= completeness <= 100
     coverage = result["overall_skill_coverage"]["value_pct"]
