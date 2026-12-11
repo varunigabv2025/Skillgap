@@ -12,6 +12,7 @@ describe('API data panel states', () => {
   it('renders a successful API payload', async () => {
     mount(async () => ({ status: 'available', score: 0 }));
     expect(await screen.findByText(/"score": 0/)).toBeInTheDocument();
+    expect(screen.getByText(/"score": 0/).closest('pre')).toHaveAttribute('tabindex', '0');
   });
 
   it('shows an error and retries after a failed request', async () => {
