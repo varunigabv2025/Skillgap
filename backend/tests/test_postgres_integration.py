@@ -164,8 +164,10 @@ def test_postgresql_assessment_and_roadmap_revision_history_are_persisted():
     _, hashed = issue_profile_token()
     with TestSession.begin() as session:
         session.add(StudentProfile(profile_id=profile_id, display_name="synthetic history case", token_hash=hashed))
+        session.flush()
         session.add(LearningRoadmap(roadmap_id=roadmap_id, profile_id=profile_id, weekly_capacity_hours=4,
                                     target_career="Data Scientist", snapshot={"tasks": []}))
+        session.flush()
         session.add_all([
             SkillAssessment(profile_id=profile_id, skill_id="python", proficiency=20, source="self_report"),
             SkillAssessment(profile_id=profile_id, skill_id="python", proficiency=35, source="reassessment"),
@@ -271,9 +273,13 @@ def test_postgresql_profile_deletion_cascades_across_personal_record_types():
         goal = CareerGoal(profile_id=profile_id, target_career="Data Scientist")
         roadmap = LearningRoadmap(roadmap_id=roadmap_id, profile_id=profile_id, weekly_capacity_hours=4, target_career="Data Scientist",
                                   snapshot={"tasks": []})
+        session.add(profile)
+        session.flush()
+        session.add_all([goal, roadmap])
+        session.flush()
         task = RoadmapTask(roadmap_id=roadmap_id, task_type="learning", skill_id="python",
                            title="Synthetic test task", task_order=0, payload={})
-        session.add_all([profile, goal, roadmap, task,
+        session.add_all([task,
             SkillAssessment(profile_id=profile_id, skill_id="python", proficiency=25, source="test"),
             CareerPrediction(profile_id=profile_id, model_version="test", assessment_snapshot={},
                              predicted_profile="Data Scientist", class_scores=[]),
