@@ -78,9 +78,12 @@ test('WCAG-oriented axe scans cover all implemented workspace views and sanitize
       }
     }
 
-    await page.getByRole('button', { name: /switch to dark theme/i }).click();
+    const appearancePanel = page.locator('section.panel').filter({
+      has: page.getByRole('heading', { name: 'Appearance' }),
+    });
+    await appearancePanel.getByRole('button', { name: /switch to dark theme/i }).click();
     scans.push(await scan(page, 'settings-dark-theme'));
-    await page.getByRole('button', { name: /switch to light theme/i }).click();
+    await appearancePanel.getByRole('button', { name: /switch to light theme/i }).click();
 
     await page.setViewportSize({ width: 360, height: 800 });
     await page.getByRole('button', { name: 'Open navigation' }).click();
@@ -210,6 +213,8 @@ test('records bounded frontend startup and route navigation timings', async ({ p
   const started = Date.now();
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /make your next/i })).toBeVisible();
+  await page.getByRole('link', { name: /open workspace/i }).click();
+  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
   const initial = await page.evaluate(() => {
     const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
     const firstContentfulPaint = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null;
