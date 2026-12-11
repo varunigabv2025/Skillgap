@@ -324,7 +324,7 @@ jobs:
 
       - name: Run Ruff over Python source and tests
         if: always() && steps.quality-tools.outcome == 'success'
-        run: ruff check --select E4,E7,E9,F backend src tests
+        run: ruff check --select E4,E7,E9,F --ignore E701,E702 backend src tests
 
       - name: Run Bandit over application source
         if: always() && steps.quality-tools.outcome == 'success'

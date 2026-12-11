@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { SettingsPage } from './SettingsPage';
@@ -35,7 +35,7 @@ describe('profile settings', () => {
     fireEvent.click(screen.getByRole('button', { name: /delete profile/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/delete this profile permanently/i);
     fireEvent.click(screen.getByRole('button', { name: /confirm deletion/i }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Network unavailable.');
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Network unavailable.'));
     expect(useSession.getState().profile?.profile_id).toBe('profile-synthetic-2');
   });
 });

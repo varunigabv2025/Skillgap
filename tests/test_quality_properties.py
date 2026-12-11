@@ -72,6 +72,6 @@ def test_schedule_respects_weekly_capacity_and_prerequisite_order(capacity, firs
     json.dumps(result, allow_nan=False)
 
 
-def test_career_comparison_uses_fixed_supported_career_labels(one_skill_requirements):
-    result = compare_careers({"python": 0}, one_skill_requirements).to_dict()
+def test_career_comparison_uses_fixed_supported_career_labels():
+    result = compare_careers({"python": 0}, one_skill_requirements()).to_dict()
     assert {item["career"] for item in result["careers"]} == set(CAREERS)

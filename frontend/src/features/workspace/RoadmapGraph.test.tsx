@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { RoadmapGraph } from './RoadmapGraph';
 
@@ -14,8 +14,10 @@ describe('roadmap graph alternatives and controls', () => {
     const onUpdate = vi.fn();
     render(<RoadmapGraph tasks={[{ task_id: 'task-a', title: 'Synthetic Python practice', status: 'available',
       prerequisite_task_ids: [], estimated_learning_hours: 2 }]} onUpdate={onUpdate}/>);
+    const accessibleList = screen.getByText(/accessible task list/i).closest('details');
+    expect(accessibleList).not.toBeNull();
     fireEvent.click(screen.getByText(/accessible task list/i));
-    expect(screen.getByRole('listitem')).toHaveTextContent(/synthetic python practice · available · 2 hours/i);
+    expect(within(accessibleList as HTMLElement).getByRole('listitem')).toHaveTextContent(/synthetic python practice · available · 2 hours/i);
     fireEvent.click(screen.getByRole('button', { name: /start task/i }));
     expect(onUpdate).toHaveBeenCalledWith('task-a', 'in_progress');
   });
