@@ -10,14 +10,14 @@ from backend.app.models import (CareerGoal, LearningRoadmap, ProgressEvent, Road
                                 RoadmapTask, SkillAssessment)
 from backend.app.schemas.api import CareerRequest, Reassessment, RoadmapRequest, TaskPatch
 from backend.app.security import require_profile, token_hash
-from backend.app.services.intelligence import serialize_roadmap, skill_profile_from_rows
+from backend.app.services.intelligence import require_static_data, serialize_roadmap, skill_profile_from_rows
 from src.skillgap.data_validation import SKILLS
 
 router = APIRouter(prefix="/api/v1", tags=["Roadmaps and progress"])
 
 
 def _roadmap_owned(roadmap_id: str, access_token: str | None, db: Session):
-    if not access_token:
+    if not access_token or not access_token.strip():
         raise APIProblem(401, "profile_access_required", "A profile access token is required.")
     roadmap = db.get(LearningRoadmap, roadmap_id)
     if roadmap is None:
@@ -83,7 +83,7 @@ def create_roadmap(body: RoadmapRequest, request: Request, x_profile_token: str 
     from backend.app.api.v1.endpoints.intelligence import _authorized
     profile = _authorized(body.profile_id, x_profile_token, db)
     career_goal = CareerGoal(profile_id=body.profile_id, target_career=body.career)
-    planned = serialize_roadmap(_skills(db, body.profile_id), body.career, request.app.state.data["graph"],
+    planned = serialize_roadmap(_skills(db, body.profile_id), body.career, require_static_data(request)["graph"],
                                body.weekly_hours, body.profile_id)
     db.add(career_goal); db.flush()
     row = LearningRoadmap(profile_id=body.profile_id, career_goal_id=career_goal.goal_id,
@@ -204,6 +204,7 @@ def revise(roadmap_id: str, body: Reassessment, request: Request, x_profile_toke
     row = _roadmap_owned(roadmap_id, x_profile_token, db)
     if body.skill_id not in SKILLS:
         raise APIProblem(422, "unsupported_skill", "Unsupported skill identifier.")
+    graph = require_static_data(request)["graph"]
     db.add(SkillAssessment(profile_id=row.profile_id, skill_id=body.skill_id,
                            proficiency=body.proficiency, source="reassessment"))
     db.flush()
@@ -212,7 +213,7 @@ def revise(roadmap_id: str, body: Reassessment, request: Request, x_profile_toke
     profile[body.skill_id] = body.proficiency
     previous = row.version; new_version = previous + 1
     old_planner_tasks = list(row.snapshot.get("tasks", []))
-    planned = serialize_roadmap(profile, row.target_career, request.app.state.data["graph"],
+    planned = serialize_roadmap(profile, row.target_career, graph,
         row.weekly_capacity_hours, row.profile_id, previous_tasks=old_planner_tasks)
     row.snapshot = planned.to_dict(); row.version = new_version
     row.estimated_duration_weeks = planned.weekly_schedule.get("estimated_completion_weeks", 0)

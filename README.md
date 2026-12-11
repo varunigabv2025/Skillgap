@@ -258,7 +258,7 @@ The test suite checks library imports and core pipeline, preprocessing, model, a
 
 ## Continuous integration
 
-GitHub Actions runs on pushes and pull requests targeting `main`. The Ubuntu job uses Python 3.12, installs the pinned dependencies from `requirements.txt`, verifies NumPy, Pandas, Scikit-learn, Matplotlib, and Seaborn imports, then runs the Pytest smoke tests.
+GitHub Actions runs on pushes and pull requests targeting `main`. Its Python 3.12 job runs the existing data/model workflow and disposable PostgreSQL migration/integration checks. Phase 11 adds independent Python static-analysis and frontend validation jobs, then a PostgreSQL-backed Playwright job and an always-run report aggregation job.
 
 The workflow also provisions a temporary PostgreSQL service for Phase 9,
 applies Alembic migrations, runs PostgreSQL integration tests and an API
@@ -270,3 +270,21 @@ On some managed Windows systems, Windows Application Control may block Pandas na
 ## Data and privacy
 
 Do not commit credentials, environment files, private student data, or generated model binaries. Use only the minimum information needed for a learning task. Any synthetic dataset will be labeled and its limits documented. Model recommendations should be reviewed critically and should not be treated as definitive career advice.
+
+## Phase 11 quality validation
+
+Phase 11 adds bounded property-based tests, PostgreSQL constraint/rollback/concurrency/history coverage, API privacy and profile-isolation regressions, frontend component coverage, axe-core browser audits, responsive layout assertions, and measured serial performance smoke baselines. CI runs Ruff, Bandit, npm audit, pytest-cov, Vitest V8 coverage, TypeScript, ESLint, the production build, PostgreSQL integration and Playwright. Measurements and findings are published in the `skillgap-phase-11-quality-reports` workflow artifact; completion is based on actual workflow results, not this source-level checklist.
+
+Useful local commands:
+
+```text
+python -m pip install -r requirements-quality.txt
+python -m pytest -q --cov=backend --cov=src/skillgap --cov-report=term-missing
+ruff check backend src tests
+bandit -r backend src -ll
+cd frontend && npm ci
+cd frontend && npm run typecheck && npm run lint && npm run test:coverage && npm run build
+cd frontend && npm run test:e2e
+```
+
+PostgreSQL integration requires a disposable PostgreSQL database through `SKILLGAP_TEST_DATABASE_URL`. Browser integration also requires the CI-provisioned backend, generated model/data artifacts and Chromium. Coverage and performance values are published only after those tools run. The model remains trained on synthetic data; its documented limitations are unchanged.

@@ -7,6 +7,7 @@ import { useSession } from '../../stores/session';
 import { JsonPanel } from '../../components/feedback/JsonPanel';
 import { RoadmapGraph } from './RoadmapGraph';
 import { SkillGapChart, type SkillGapRow } from '../../components/charts/SkillGapChart';
+import { safeResourceUrl } from '../../api/safe-resource-url';
 
 type Feature = 'gap' | 'recommendations' | 'roadmap' | 'progress' | 'explainability';
 export function FeaturePage({ feature }: { feature: Feature }) {
@@ -62,12 +63,7 @@ function RecommendationCards({ result }: { result: unknown }) {
   const payload = result as { resources?: Record<string, unknown>[]; projects?: Record<string, unknown>[]; limitations?: string[] };
   const cards = [...(payload.resources ?? []), ...(payload.projects ?? [])];
   return <div className="stack recommendation-list" aria-live="polite">{cards.length ? cards.map((card, index) => {
-    const title = String(card.title ?? 'Recommended learning activity'); const url = safeHttpsUrl(card.url);
+    const title = String(card.title ?? 'Recommended learning activity'); const url = safeResourceUrl(card.url);
     return <article className="recommendation-card" key={String(card.recommendation_id ?? index)}><div><span className="count-pill">{String(card.recommendation_type ?? 'recommendation')}</span><h3>{title}</h3><p className="muted">{String(card.description ?? card.explanation ?? 'Backend-ranked using the selected career and assessed skill profile.')}</p><p className="small muted">{Array.isArray(card.relevant_skills) ? card.relevant_skills.map(String).join(', ') : ''}{typeof card.estimated_hours === 'number' ? ` · ${card.estimated_hours} hours` : ''}{card.difficulty ? ` · ${String(card.difficulty)}` : ''}</p></div>{url && <a href={url} target="_blank" rel="noopener noreferrer" className="text-button">Open resource ↗</a>}</article>;
   }) : <p className="empty muted">The backend returned no recommendations for the current assessment.</p>}{payload.limitations?.map((limitation) => <p className="small muted" key={limitation}>{limitation}</p>)}</div>;
-}
-
-function safeHttpsUrl(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  try { const parsed = new URL(value); return parsed.protocol === 'https:' ? parsed.href : null; } catch { return null; }
 }

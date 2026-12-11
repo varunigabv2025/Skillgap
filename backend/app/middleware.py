@@ -21,9 +21,10 @@ class RequestContextMiddleware:
 
         supplied_request_id = next((value for key, value in scope["headers"]
                                     if key.lower() == b"x-request-id"), b"")
-        if supplied_request_id and len(supplied_request_id) <= 128 and all(33 <= byte <= 126 for byte in supplied_request_id):
-            request_id = supplied_request_id.decode("ascii")
-        else:
+        try:
+            # Accept only opaque UUIDs from trusted upstreams; never echo arbitrary client data to logs.
+            request_id = str(uuid.UUID(supplied_request_id.decode("ascii")))
+        except (ValueError, UnicodeDecodeError, AttributeError):
             request_id = str(uuid.uuid4())
         scope.setdefault("state", {})["request_id"] = request_id
         body_parts = []
@@ -44,8 +45,8 @@ class RequestContextMiddleware:
                                 (b"content-length", str(len(payload)).encode()),
                                 (b"x-request-id", request_id.encode("latin-1", errors="replace"))]})
                 await send({"type": "http.response.body", "body": payload})
-                logger.info("request rejected request_id=%s method=%s path=%s status=413",
-                            request_id, scope["method"], scope["path"])
+                logger.info("request rejected request_id=%s method=%s status=413",
+                            request_id, scope["method"])
                 return
             body_parts.append(part)
             if not message.get("more_body", False):
@@ -75,5 +76,5 @@ class RequestContextMiddleware:
             await self.app(scope, replay_receive, add_response_context)
         finally:
             elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
-            logger.info("request complete request_id=%s method=%s path=%s status=%s duration_ms=%s",
-                        request_id, scope["method"], scope["path"], status_code, elapsed_ms)
+            logger.info("request complete request_id=%s method=%s status=%s duration_ms=%s",
+                        request_id, scope["method"], status_code, elapsed_ms)

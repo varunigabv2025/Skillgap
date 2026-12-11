@@ -1,0 +1,5 @@
+# Phase 11 CI-only quality and regression tooling.
+bandit==1.9.4
+hypothesis==6.170.32
+pytest-cov==7.1.0
+ruff==0.17.7

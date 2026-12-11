@@ -38,7 +38,7 @@ export function Onboarding() {
         <label htmlFor="displayName">Display name <span className="muted">(optional)</span></label>
         <input id="displayName" autoComplete="nickname" placeholder="How should we address you?" {...register('displayName')} />
         {errors.displayName && <span className="field-error">{errors.displayName.message}</span>}
-        {create.isError && <p className="notice error">{create.error.message}</p>}
+        {create.isError && <p className="notice error" role="alert">{create.error.message}</p>}
         <button className="button primary" disabled={create.isPending}>{create.isPending ? 'Creating profile…' : 'Create my profile'}</button>
         <button className="text-button" type="button" onClick={() => setMode('restore')}>Restore a saved profile</button>
       </form> : !create.data && mode === 'restore' ? <form className="stack" onSubmit={restore}>

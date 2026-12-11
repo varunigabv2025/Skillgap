@@ -103,7 +103,8 @@ def create_app(*, settings=None) -> FastAPI:
 
     @app.exception_handler(Exception)
     async def handle_unexpected(request: Request, exc: Exception):
-        logger.exception("unhandled request error category=%s", type(exc).__name__)
+        logger.error("unhandled request error request_id=%s category=%s",
+                     request.state.request_id, type(exc).__name__)
         return JSONResponse(status_code=500, content={"error": {"code": "internal_error",
             "message": "An unexpected server error occurred.", "request_id": request.state.request_id}})
     return app

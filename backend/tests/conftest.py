@@ -14,6 +14,7 @@ def client():
     TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     Base.metadata.create_all(engine)
     app = create_app()
+    app.state.test_sessionmaker = TestingSession
 
     def override_db():
         session = TestingSession()

@@ -14,7 +14,8 @@ export function AssessmentPage() {
   const skills = useQuery({ queryKey: ['catalog', 'skills'], queryFn: ({ signal }) => endpoints.skills(signal) });
   const assessment = useQuery({ queryKey: ['profile', profile?.profile_id, 'assessment'], queryFn: ({ signal }) => endpoints.assessment(profile!.profile_id, signal), enabled: Boolean(profile) });
   const form = useForm<AssessmentForm>({ resolver: zodResolver(schema), defaultValues: { scores: {} } });
-  useEffect(() => { if (assessment.data) form.reset({ scores: assessment.data.skills }); }, [assessment.data, form.reset]);
+  const { reset } = form;
+  useEffect(() => { if (assessment.data) reset({ scores: assessment.data.skills }); }, [assessment.data, reset]);
   const values = { ...(assessment.data?.skills ?? {}), ...(form.watch('scores') ?? {}) };
   const assessed = Object.values(values).filter((score) => score !== null && score !== undefined).length;
   const save = useMutation({ mutationFn: (payload: Record<string, number | null>) => endpoints.saveAssessment(profile!.profile_id, payload), onSuccess: async () => { await cache.invalidateQueries({ queryKey: ['profile', profile?.profile_id] }); } });
@@ -29,7 +30,7 @@ export function AssessmentPage() {
         </select></div>; })}</div>
       <div className="actions"><span className="muted small">{skills.data?.items.length ? `${Math.round(assessed / skills.data.items.length * 100)}% complete` : ''}</span><button className="button primary" type="submit" disabled={save.isPending || assessment.isPending || !skills.data}>{save.isPending ? 'Saving…' : 'Save assessment'}</button></div></form>
       }
-      {save.isError && <p className="notice error">{save.error.message}</p>}{save.isSuccess && <p className="notice success">Assessment saved to your profile.</p>}
+      {save.isError && <p className="notice error" role="alert">{save.error.message}</p>}{save.isSuccess && <p className="notice success" role="status">Assessment saved to your profile.</p>}
     </section><AssessmentHistory /></div>;
 }
 

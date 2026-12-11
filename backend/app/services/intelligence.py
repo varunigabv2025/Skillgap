@@ -11,6 +11,14 @@ from src.skillgap.prerequisite_graph import DEFAULT_PREREQUISITES_PATH, load_pre
 from src.skillgap.recommendation import recommend_for_career
 from src.skillgap.roadmap import generate_roadmap
 from src.skillgap.skill_gap import analyze_skill_gaps
+from backend.app.exceptions import APIProblem
+
+
+def require_static_data(request):
+    data = getattr(request.app.state, "data", None)
+    if data is None:
+        raise APIProblem(503, "catalog_unavailable", "Career catalogs and prerequisite data are not available.")
+    return data
 
 
 def load_static(settings):

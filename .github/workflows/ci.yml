@@ -42,6 +42,9 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
 
+      - name: Install Phase 11 quality tools
+        run: python -m pip install -r requirements-quality.txt
+
       - name: Verify required imports
         run: >-
           python -c "import numpy, pandas, sklearn, matplotlib, seaborn, shap;
@@ -252,14 +255,17 @@ jobs:
         env:
           SKILLGAP_TEST_DATABASE_URL: postgresql+psycopg://skillgap:skillgap@localhost:5432/skillgap
         run: |
-          mkdir -p reports/backend
-          python -m pytest -q --junitxml=reports/backend/junit.xml
+          mkdir -p reports/quality
+          python -m pytest -q --junitxml=reports/quality/backend_test_results.xml \
+            --cov=backend --cov=src/skillgap \
+            --cov-report=json:reports/quality/python_coverage_raw.json \
+            --cov-report=term-missing
 
       - name: Publish Phase 9 test results
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import xml.etree.ElementTree as ET
-          root = ET.parse("reports/backend/junit.xml").getroot()
+          root = ET.parse("reports/quality/backend_test_results.xml").getroot()
           suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
           tests = sum(int(suite.attrib.get("tests", 0)) for suite in suites)
           failures = sum(int(suite.attrib.get("failures", 0)) for suite in suites)
@@ -268,6 +274,9 @@ jobs:
           print("## Phase 9 backend tests")
           print(f"- Tests: {tests}; failures: {failures}; errors: {errors}; skipped: {skipped}")
           PY
+
+      - name: Measure bounded API performance against PostgreSQL
+        run: python scripts/quality_benchmark.py
 
       - name: Run PostgreSQL end-to-end API demonstration and generate report
         run: python -m backend.demo --output-dir reports/backend
@@ -284,8 +293,56 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Upload Phase 11 Python quality evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: skillgap-phase-11-python-quality
+          path: |
+            reports/quality/**
+            reports/backend/phase9_report.md
+          if-no-files-found: warn
+          retention-days: 14
+
+  python_static:
+    name: Phase 11 Python static quality and security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-quality.txt
+
+      - name: Install Python quality analyzers
+        id: quality-tools
+        run: python -m pip install -r requirements-quality.txt
+
+      - name: Run Ruff over Python source and tests
+        if: always() && steps.quality-tools.outcome == 'success'
+        run: ruff check backend src tests
+
+      - name: Run Bandit over application source
+        if: always() && steps.quality-tools.outcome == 'success'
+        run: |
+          mkdir -p reports/quality
+          bandit -r backend src -ll -f json -o reports/quality/bandit_report.json
+
+      - name: Upload Python static analysis findings
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: skillgap-phase-11-python-static
+          path: reports/quality/bandit_report.json
+          if-no-files-found: warn
+          retention-days: 14
+
   frontend:
-    name: Phase 10 frontend validation
+    name: Phase 11 frontend quality validation
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -300,55 +357,83 @@ jobs:
         run: |
           npm install --global npm@11.21.3
           test "$(npm --version)" = "11.21.3"
-          node --version
+          test "$(node --version)" = "v22.23.5"
+
+      - name: Refresh lockfile for the Phase 11 coverage provider
+        working-directory: frontend
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Install locked frontend dependencies
+        id: frontend-install
         working-directory: frontend
         run: |
           test -f package-lock.json
           npm ci
+          cd ..
+          node scripts/verify_frontend_lockfile.mjs
 
       - name: Review frontend dependency advisories
+        if: always() && steps.frontend-install.outcome == 'success'
         working-directory: frontend
-        run: npm audit --audit-level=high
+        run: |
+          mkdir -p ../reports/quality
+          npm audit --audit-level=high --json > ../reports/quality/dependency_audit.json
 
       - name: Generate OpenAPI TypeScript declarations
+        if: always() && steps.frontend-install.outcome == 'success'
         working-directory: frontend
         run: npm run api:types
 
       - name: Check frontend TypeScript
+        if: always() && steps.frontend-install.outcome == 'success'
         working-directory: frontend
         run: npm run typecheck
 
       - name: Lint frontend
+        if: always() && steps.frontend-install.outcome == 'success'
         working-directory: frontend
         run: npm run lint
 
-      - name: Run frontend unit tests
+      - name: Run frontend unit tests and V8 coverage
+        if: always() && steps.frontend-install.outcome == 'success'
         working-directory: frontend
         run: |
           mkdir -p test-results
-          npm test -- --reporter=default --reporter=junit --outputFile=test-results/unit-junit.xml
+          npm run test:coverage -- --reporter=default --reporter=junit --outputFile=test-results/unit-junit.xml
 
       - name: Build production frontend
+        if: always() && steps.frontend-install.outcome == 'success'
         working-directory: frontend
         run: npm run build
 
-      - name: Upload frontend diagnostics, build, and lockfile
+      - name: Record production bundle inventory
+        if: always()
+        run: |
+          if test -f frontend/dist/index.html; then
+            node scripts/frontend_build_report.mjs
+          else
+            mkdir -p reports/quality
+            printf '{"status":"unavailable","reason":"production build did not produce frontend/dist/index.html"}\n' > reports/quality/frontend_build.json
+          fi
+
+      - name: Upload frontend diagnostics, build, and generated lockfile
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: skillgap-phase-10-frontend-build
+          name: skillgap-phase-11-frontend-quality
           path: |
             frontend/dist/**
             frontend/package-lock.json
             frontend/src/types/openapi.generated.d.ts
-            frontend/test-results/unit-junit.xml
+            frontend/test-results/**
+            frontend/coverage/**
+            frontend/playwright-report/**
+            reports/quality/**
           if-no-files-found: warn
           retention-days: 14
 
   frontend_e2e:
-    name: Phase 10 PostgreSQL browser validation
+    name: Phase 11 PostgreSQL browser validation
     runs-on: ubuntu-latest
     needs: [test, frontend]
     services:
@@ -394,11 +479,11 @@ jobs:
           name: skillgap-phase-4-models
           path: models/
 
-      - name: Download validated frontend build and lockfile
+      - name: Download frontend build and generated lockfile
         uses: actions/download-artifact@v7
         with:
-          name: skillgap-phase-10-frontend-build
-          path: frontend/
+          name: skillgap-phase-11-frontend-quality
+          path: .
 
       - name: Verify downloaded browser test fixtures
         run: |
@@ -419,7 +504,7 @@ jobs:
         run: |
           npm install --global npm@11.21.3
           test "$(npm --version)" = "11.21.3"
-          node --version
+          test "$(node --version)" = "v22.23.5"
 
       - name: Clean install locked frontend dependencies
         working-directory: frontend
@@ -429,14 +514,14 @@ jobs:
         working-directory: frontend
         run: npx playwright install --with-deps chromium
 
-      - name: Prepare Phase 10 report directory
+      - name: Prepare Phase 11 browser report directories
         if: always()
-        run: mkdir -p reports/backend reports/frontend/screenshots reports/frontend/traces frontend/test-results
+        run: mkdir -p reports/backend reports/frontend/screenshots reports/quality/screenshots frontend/test-results
 
-      - name: Start backend for Phase 10 browser integration
+      - name: Start backend for Phase 11 browser integration
         run: |
-          python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 > reports/backend/phase10-api.log 2>&1 &
-          echo $! > reports/backend/phase10-api.pid
+          python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --no-access-log > reports/quality/phase11-api.log 2>&1 &
+          echo $! > reports/quality/phase11-api.pid
           for attempt in $(seq 1 60); do
             if curl --fail --silent http://127.0.0.1:8000/ready > reports/frontend/backend-readiness.json; then
               echo "FastAPI readiness succeeded on attempt ${attempt}."
@@ -444,14 +529,14 @@ jobs:
             fi
             sleep 2
           done
-          cat reports/backend/phase10-api.log
+          cat reports/quality/phase11-api.log
           exit 1
 
-      - name: Run real PostgreSQL Playwright integration and accessibility checks
+      - name: Run real PostgreSQL Playwright, accessibility, responsive, and performance checks
         working-directory: frontend
         run: npm run test:e2e
 
-      - name: Record Phase 10 build and test summary
+      - name: Record Phase 11 build and test summary
         if: always()
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
@@ -461,8 +546,8 @@ jobs:
           report.mkdir(parents=True, exist_ok=True)
           dist = Path("frontend/dist")
           size = sum(file.stat().st_size for file in dist.rglob("*") if file.is_file()) if dist.exists() else 0
-          print("## Phase 10 frontend validation")
-          print("- Committed frontend lockfile installed with npm ci.")
+          print("## Phase 11 frontend validation")
+          print("- Frontend dependencies installed with npm ci from the generated workflow lockfile.")
           print(f"- Production bundle bytes: {size}")
           for label, path in (("Frontend unit tests", Path("frontend/test-results/unit-junit.xml")), ("Playwright and accessibility", Path("frontend/test-results/e2e-junit.xml"))):
               if path.exists():
@@ -475,23 +560,66 @@ jobs:
                   print(f"- {label}: {tests} tests; {failures} failures; {errors} errors; {skipped} skipped")
               else:
                   print(f"- {label}: report unavailable")
-          images = sorted(Path("reports/frontend/screenshots").glob("*.png"))
+          images = sorted(Path("reports/frontend/screenshots").glob("*.png")) + sorted(Path("reports/quality/screenshots").glob("*.png"))
           print(f"- Sanitized screenshots: {len(images)}")
           print("- PostgreSQL integration uses the workflow's isolated PostgreSQL 16 service.")
           PY
 
-      - name: Upload Phase 10 frontend reports
+      - name: Upload Phase 11 browser integration evidence
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: skillgap-phase-10-reports
+          name: skillgap-phase-11-browser-quality
           path: |
-            reports/frontend/**
+            reports/quality/**
+            !reports/quality/phase11-api.log
+            !reports/quality/phase11-api.pid
             frontend/test-results/**
             frontend/playwright-report/**
             frontend/dist/**
             frontend/package-lock.json
             frontend/src/types/openapi.generated.d.ts
-            reports/backend/phase10-api.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  quality_reports:
+    name: Phase 11 reports and workflow summary
+    runs-on: ubuntu-latest
+    needs: [test, python_static, frontend, frontend_e2e]
+    if: always()
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Download available Phase 11 quality artifacts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: skillgap-phase-11-*
+          path: .
+          merge-multiple: true
+
+      - name: Aggregate measured results and publish job summary
+        if: always()
+        env:
+          JOB_TEST: ${{ needs.test.result }}
+          JOB_PYTHON_STATIC: ${{ needs.python_static.result }}
+          JOB_FRONTEND: ${{ needs.frontend.result }}
+          JOB_BROWSER: ${{ needs.frontend_e2e.result }}
+        run: python scripts/finalize_quality_reports.py
+
+      - name: Upload final Phase 11 quality reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: skillgap-phase-11-quality-reports
+          path: |
+            reports/quality/**
+            reports/frontend/screenshots/**
+            frontend/test-results/**
+            frontend/playwright-report/**
+            frontend/coverage/**
+            frontend/dist/**
+            frontend/package-lock.json
+            frontend/src/types/openapi.generated.d.ts
           if-no-files-found: warn
           retention-days: 14

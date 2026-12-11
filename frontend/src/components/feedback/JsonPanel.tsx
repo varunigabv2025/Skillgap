@@ -7,7 +7,7 @@ export function JsonPanel({ title, queryKey, load }: { title: string; queryKey: 
     <div className="panel-heading"><div><p className="eyebrow">LIVE API DATA</p><h2>{title}</h2></div>
       {query.isFetching && <LoaderCircle className="spin" aria-label="Loading" size={18} />}</div>
     {query.isPending ? <div className="skeleton" role="status">Loading from SkillGap API…</div> : query.isError ?
-      <div className="notice error"><AlertCircle size={18} /><span>{query.error instanceof Error ? query.error.message : 'The request failed.'}</span><button className="text-button" onClick={() => void query.refetch()}><RefreshCw size={15} /> Retry</button></div> :
+      <div className="notice error" role="alert"><AlertCircle size={18} /><span>{query.error instanceof Error ? query.error.message : 'The request failed.'}</span><button className="text-button" onClick={() => void query.refetch()}><RefreshCw size={15} /> Retry</button></div> :
       <pre className="json-data">{JSON.stringify(query.data, null, 2)}</pre>}
   </section>;
 }

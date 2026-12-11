@@ -10,7 +10,7 @@ from backend.app.models import CareerPrediction, SkillAssessment, SkillGapAnalys
 from backend.app.schemas.api import BatchPredictionRequest, CareerRequest, PredictionRequest, RecommendationRequest
 from backend.app.security import require_profile, token_hash
 from backend.app.services.intelligence import (predict_with_model, serialize_comparison, serialize_gap,
-    serialize_recommendations, skill_profile_from_rows)
+    require_static_data, serialize_recommendations, skill_profile_from_rows)
 from src.skillgap.data_validation import SKILLS
 
 router = APIRouter(prefix="/api/v1", tags=["Intelligence"])
@@ -22,7 +22,7 @@ def _profile(request: Request, db: Session, profile_id: str):
 
 
 def _authorized(profile_id: str, x_profile_token: str | None, db: Session):
-    if not x_profile_token:
+    if not x_profile_token or not x_profile_token.strip():
         raise APIProblem(401, "profile_access_required", "A profile access token is required.")
     from backend.app.models import StudentProfile
     profile = db.get(StudentProfile, profile_id)
@@ -59,11 +59,14 @@ def predict(body: PredictionRequest, request: Request, x_profile_token: str | No
 def predict_batch(body: BatchPredictionRequest, request: Request, x_profile_token: str | None = Header(default=None), db: Session = Depends(get_db)):
     if len(body.profiles) > request.app.state.settings.max_batch_size:
         raise APIProblem(422, "batch_limit_exceeded", "Batch size exceeds the configured limit.")
+    # Authorize every target before checking model availability or computing any result.
+    # This avoids exposing model state to callers who do not own all requested profiles.
+    for item in body.profiles:
+        _authorized(item.profile_id, x_profile_token, db)
     items = []
     records = []
     model, metadata = _require_model(request)
     for item in body.profiles:
-        _authorized(item.profile_id, x_profile_token, db)
         profile = item.skills if item.skills is not None else _profile(request, db, item.profile_id)
         try:
             result = predict_with_model(model, metadata, profile)
@@ -96,7 +99,7 @@ def skill_gap(body: CareerRequest, request: Request, x_profile_token: str | None
     _authorized(body.profile_id, x_profile_token, db)
     profile_data = _profile(request, db, body.profile_id)
     try:
-        result = serialize_gap(profile_data, body.career, request.app.state.data)
+        result = serialize_gap(profile_data, body.career, require_static_data(request))
     except (ValueError, FileNotFoundError) as exc:
         raise APIProblem(422, "skill_gap_failed", str(exc)) from exc
     db.add(SkillGapAnalysis(profile_id=body.profile_id, target_career=body.career,
@@ -110,7 +113,7 @@ def skill_gap(body: CareerRequest, request: Request, x_profile_token: str | None
 def compare(body: PredictionRequest, request: Request, x_profile_token: str | None = Header(default=None), db: Session = Depends(get_db)):
     _authorized(body.profile_id, x_profile_token, db)
     profile_data = body.skills or _profile(request, db, body.profile_id)
-    return serialize_comparison(profile_data, request.app.state.data)
+    return serialize_comparison(profile_data, require_static_data(request))
 
 
 @router.get("/profiles/{profile_id}/skill-gap-history")
@@ -125,7 +128,7 @@ def gap_history(profile_id: str, profile=Depends(require_profile), db: Session =
 @router.post("/recommendations/resources")
 def resources(body: RecommendationRequest, request: Request, x_profile_token: str | None = Header(default=None), db: Session = Depends(get_db)):
     _authorized(body.profile_id, x_profile_token, db)
-    result = serialize_recommendations(_profile(request, db, body.profile_id), body.career, request.app.state.data,
+    result = serialize_recommendations(_profile(request, db, body.profile_id), body.career, require_static_data(request),
         top_k=body.top_k, resource_type=body.resource_type, difficulty=body.difficulty,
         available_hours=body.available_hours, preferred_skills=body.preferred_skills)
     return {"items": result["resources"], "readiness_groups": result["resource_groups"], "limitations": result["limitations"]}
@@ -134,7 +137,7 @@ def resources(body: RecommendationRequest, request: Request, x_profile_token: st
 @router.post("/recommendations/projects")
 def projects(body: RecommendationRequest, request: Request, x_profile_token: str | None = Header(default=None), db: Session = Depends(get_db)):
     _authorized(body.profile_id, x_profile_token, db)
-    result = serialize_recommendations(_profile(request, db, body.profile_id), body.career, request.app.state.data,
+    result = serialize_recommendations(_profile(request, db, body.profile_id), body.career, require_static_data(request),
         top_k=body.top_k, resource_type=body.resource_type, difficulty=body.difficulty,
         available_hours=body.available_hours, preferred_skills=body.preferred_skills)
     return {"items": result["projects"], "readiness_groups": result["project_groups"], "limitations": result["limitations"]}
@@ -143,6 +146,6 @@ def projects(body: RecommendationRequest, request: Request, x_profile_token: str
 @router.post("/recommendations/combined")
 def combined(body: RecommendationRequest, request: Request, x_profile_token: str | None = Header(default=None), db: Session = Depends(get_db)):
     _authorized(body.profile_id, x_profile_token, db)
-    return serialize_recommendations(_profile(request, db, body.profile_id), body.career, request.app.state.data,
+    return serialize_recommendations(_profile(request, db, body.profile_id), body.career, require_static_data(request),
         top_k=body.top_k, resource_type=body.resource_type, difficulty=body.difficulty,
         available_hours=body.available_hours, preferred_skills=body.preferred_skills)

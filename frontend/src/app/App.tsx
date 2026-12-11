@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createBrowserRouter, Link, NavLink, Outlet, RouterProvider, useLocation } from 'react-router-dom';
 import { Activity, AlertCircle, BrainCircuit, BriefcaseBusiness, ChartNoAxesCombined, CheckCircle2, ChevronLeft, ChevronRight, Compass, LayoutDashboard, Menu, Moon, Route, Settings, ShieldCheck, Sparkles, Sun, Target, X } from 'lucide-react';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
@@ -42,11 +42,22 @@ function Landing() {
 function Brand() { return <Link to="/" className="brand"><span className="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 24V8l8 8 8-8v16"/></svg></span><span>SkillGap<small>INTELLIGENCE ENGINE</small></span></Link>; }
 function Shell() {
   const [collapsed, setCollapsed] = useState(false); const [mobileOpen, setMobileOpen] = useState(false); const { profile, theme, toggleTheme } = useSession(); const location = useLocation();
+  const mobileMenuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMobileOpen(false);
+      mobileMenuButton.current?.focus();
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [mobileOpen]);
   const page = labels[location.pathname] ?? 'Workspace';
   return <div className={`app-shell ${collapsed ? 'sidebar-collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`} data-theme={theme}>
     {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)}/>}
     <aside className="sidebar"><div className="sidebar-brand"><Brand/><button className="icon-button collapse-btn" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <ChevronRight/> : <ChevronLeft/>}</button><button className="icon-button mobile-close" aria-label="Close menu" onClick={() => setMobileOpen(false)}><X/></button></div><p className="nav-caption">YOUR WORKSPACE</p><nav aria-label="Main navigation">{nav.map(({to,label,icon:Icon}) => <NavLink key={to} to={to} onClick={() => setMobileOpen(false)} title={collapsed ? label : undefined}><Icon size={18}/><span>{label}</span></NavLink>)}</nav><div className="sidebar-bottom"><NavLink to="/app/settings"><Settings size={18}/><span>Settings</span></NavLink><div className="profile-mini"><span className="avatar">{profile?.display_name?.[0]?.toUpperCase() ?? 'S'}</span><span><b>{profile?.display_name || 'Guest session'}</b><small>{profile ? 'Private profile' : 'No profile connected'}</small></span></div></div></aside>
-    <div className="main-column"><header className="topbar"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu/></button><div className="breadcrumbs"><Link to="/">Home</Link><ChevronRight size={14}/><span>{page}</span></div><div className="top-actions"><ApiStatus/><button className="icon-button" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} onClick={toggleTheme}>{theme === 'light' ? <Moon size={18}/> : <Sun size={18}/>}</button><Link className="avatar" to="/app/settings" aria-label="Profile settings">{profile?.display_name?.[0]?.toUpperCase() ?? 'S'}</Link></div></header>
+    <div className="main-column"><header className="topbar"><button ref={mobileMenuButton} className="icon-button mobile-menu" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu/></button><div className="breadcrumbs"><Link to="/">Home</Link><ChevronRight size={14}/><span>{page}</span></div><div className="top-actions"><ApiStatus/><button className="icon-button" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} onClick={toggleTheme}>{theme === 'light' ? <Moon size={18}/> : <Sun size={18}/>}</button><Link className="avatar" to="/app/settings" aria-label="Profile settings">{profile?.display_name?.[0]?.toUpperCase() ?? 'S'}</Link></div></header>
       <main className="content"><div className="page-title"><div><p className="eyebrow">SKILLGAP WORKSPACE</p><h1>{page}</h1></div>{profile && <span className="profile-badge">{profile.display_name || 'Anonymous profile'}</span>}</div><RouteErrorBoundary><Suspense fallback={<div className="panel skeleton" role="status">Loading workspace…</div>}><Outlet/></Suspense></RouteErrorBoundary></main><footer className="app-footer">SkillGap Intelligence Engine <span>Guidance based on illustrative data</span></footer></div>
   </div>;
 }

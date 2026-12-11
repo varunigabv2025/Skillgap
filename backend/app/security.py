@@ -20,7 +20,7 @@ def token_hash(token: str) -> str:
 
 
 def require_profile(profile_id: str, x_profile_token: str | None = Header(default=None), db: Session = Depends(get_db)) -> StudentProfile:
-    if not x_profile_token:
+    if not x_profile_token or not x_profile_token.strip():
         raise APIProblem(401, "profile_access_required", "A profile access token is required.")
     profile = ProfileRepository.get(db, profile_id)
     if profile is None or not secrets.compare_digest(profile.token_hash, token_hash(x_profile_token)):
