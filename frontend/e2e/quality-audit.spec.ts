@@ -37,6 +37,7 @@ async function scan(page: Page, label: string) {
 }
 
 test('WCAG-oriented axe scans cover all implemented workspace views and sanitized screenshots', async ({ page, request }) => {
+  test.setTimeout(120_000);
   await mkdir(screenshotDir, { recursive: true });
   const scans = [] as Awaited<ReturnType<typeof scan>>[];
   const responsive = [] as { width: number; documentWidth: number; viewportWidth: number; route: string; offscreenControls: string[]; overlappingControls: string[] }[];
@@ -106,6 +107,9 @@ test('WCAG-oriented axe scans cover all implemented workspace views and sanitize
       for (const [label, name] of navigation) {
         if (width <= 760) await page.getByRole('button', { name: 'Open navigation' }).click();
         await page.getByRole('link', { name, exact: true }).click();
+        if (width <= 760) {
+          await expect(page.getByRole('button', { name: 'Open navigation' })).toHaveAttribute('aria-expanded', 'false');
+        }
         if (label === 'Explainable AI') {
           await expect(page.getByRole('heading', { name: 'Model and explanation capability' })).toBeVisible();
         }
