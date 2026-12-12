@@ -1,5 +1,9 @@
 # SkillGap Intelligence Engine
 
+## Local container deployment
+
+The Phase 12.1 Docker deployment and validation commands are documented in [Docker setup](docs/docker_setup.md), [deployment architecture](docs/deployment_architecture.md), and [Docker validation](docs/docker_validation.md). The local frontend is served at `http://127.0.0.1:8080`; FastAPI and PostgreSQL remain internal to Compose.
+
 SkillGap Intelligence Engine is an educational career and skill development project. It explores how machine learning and transparent algorithms can help students compare their current technical skills with possible career paths, identify learning gaps, and plan practical next steps.
 
 Career suggestions are exploratory guidance, not judgments of a student's ability, employability, or future success. Early examples may use clearly labeled synthetic data; synthetic data cannot establish how well a model works for real students or labor markets.

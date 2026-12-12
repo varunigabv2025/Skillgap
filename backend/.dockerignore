@@ -1,0 +1,13 @@
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/test_*.py
+**/*_test.py
+.env*
+venv
+.venv
+notebooks
+reports
+*.sqlite*
