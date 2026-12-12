@@ -352,19 +352,7 @@ jobs:
       - name: Validate service isolation and non-root backend
         run: |
           docker compose -p skillgap121 ps -a
-          test -z "$(docker compose -p skillgap121 port backend 8000)"
-          test -z "$(docker compose -p skillgap121 port postgres 5432)"
-          backend_id=$(docker compose -p skillgap121 ps -q backend)
-          test "$(docker inspect -f '{{.Config.User}}' "$backend_id")" != ""
-          python - <<'PY'
-          import json, subprocess
-          report = {"status": "passed", "host_ports": {"backend": None, "postgres": None},
-                    "backend_user": subprocess.check_output(["docker", "inspect", "-f", "{{.Config.User}}",
-                      subprocess.check_output(["docker", "compose", "-p", "skillgap121", "ps", "-q", "backend"], text=True).strip()], text=True).strip()}
-          from pathlib import Path
-          Path("reports/deployment").mkdir(parents=True, exist_ok=True)
-          Path("reports/deployment/container_security.json").write_text(json.dumps(report, indent=2) + "\n")
-          PY
+          python scripts/validate_docker_isolation.py
 
       - name: Run containerized smoke and persistence test
         run: python scripts/docker_smoke.py
